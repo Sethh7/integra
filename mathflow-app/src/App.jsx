@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import { 
   Sparkles, 
   Calculator, 
@@ -27,6 +29,39 @@ import './App.css';
 import { solveIntegral, integrateNumerically, generateChartPoints, formatResultDisplay, formatFriendlyResult } from './mathSolver';
 import TutorChat from './TutorChat';
 
+// Componente para renderização segura de fórmulas com KaTeX
+function MathComponent({ formula, displayMode = false }) {
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (containerRef.current) {
+      try {
+        let cleanFormula = formula;
+        // Ajustar Termo X para ficar em \text{} para exibição limpa
+        if (cleanFormula.includes('Termo')) {
+          cleanFormula = cleanFormula.replace(/Termo\s*\\,\s*(\d+):/gi, '\\text{Termo $1}:');
+        }
+        
+        // Traduzir funções trigonométricas e logaritmos LaTeX no KaTeX se não estiverem mapeadas
+        cleanFormula = cleanFormula
+          .replace(/\\sin\b/g, '\\operatorname{sen}')
+          .replace(/\\tan\b/g, '\\operatorname{tg}')
+          .replace(/\\arctan\b/g, '\\operatorname{arctg}')
+          .replace(/\\arcsin\b/g, '\\operatorname{arcsen}');
+
+        katex.render(cleanFormula, containerRef.current, {
+          displayMode,
+          throwOnError: false
+        });
+      } catch (err) {
+        containerRef.current.textContent = formula;
+      }
+    }
+  }, [formula, displayMode]);
+
+  return <span ref={containerRef} />;
+}
+
 export default function App() {
   // Estados de Navegação e Modos
   const [activeTab, setActiveTab] = useState('resolver'); // 'resolver' ou 'historico'
@@ -47,6 +82,19 @@ export default function App() {
   // Histórico
   const [history, setHistory] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Timers ativos de simulação para evitar concorrência e vazamentos de estado
+  const activeTimersRef = useRef([]);
+
+  const clearActiveTimers = () => {
+    activeTimersRef.current.forEach(clearTimeout);
+    activeTimersRef.current = [];
+  };
+
+  // Limpar os timers ao desmontar o componente
+  useEffect(() => {
+    return () => clearActiveTimers();
+  }, []);
 
   // 1. Carregar histórico do localStorage na inicialização
   useEffect(() => {
@@ -82,6 +130,8 @@ export default function App() {
   const handleSolve = (queryToSolve) => {
     const text = queryToSolve || inputText;
     if (!text.trim()) return;
+
+    clearActiveTimers();
 
     setErrorMessage('');
     setIsLoading(true);
@@ -137,11 +187,7 @@ export default function App() {
 
     }, 1600);
 
-    return () => {
-      clearTimeout(msgTimer1);
-      clearTimeout(msgTimer2);
-      clearTimeout(finishTimer);
-    };
+    activeTimersRef.current = [msgTimer1, msgTimer2, finishTimer];
   };
 
   // Trata clique nas pílulas de exemplo
@@ -364,23 +410,8 @@ export default function App() {
                     </button>
                   </div>
                   <div className="math-result-display">
-                    <div className="math-formula">
-                      {(() => {
-                        const formatted = formatResultDisplay(solvedData.latexFormula, solvedData.latexResult);
-                        return (
-                          <>
-                            <div style={{ marginBottom: '12px', fontSize: '15px', fontWeight: '500' }}>
-                              {formatted.integral}
-                            </div>
-                            <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
-                              Resultado:
-                            </div>
-                            <span className="formula-highlight" style={{ fontSize: '16px', fontWeight: '600' }}>
-                              {formatted.result}
-                            </span>
-                          </>
-                        );
-                      })()}
+                    <div className="math-formula" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', overflowX: 'auto' }}>
+                      <MathComponent formula={`${solvedData.latexFormula} = ${solvedData.latexResult}`} displayMode={true} />
                     </div>
                   </div>
                   <p style={{ fontSize: '14px', color: 'var(--text-secondary)', textAlign: 'center' }}>
@@ -498,7 +529,9 @@ export default function App() {
                         <div className="timeline-content">
                           <div className="step-header">{step.title}</div>
                           <p className="step-desc">{step.desc}</p>
-                          <div className="step-math">{formatFriendlyResult(step.math)}</div>
+                          <div className="step-math" style={{ overflowX: 'auto', background: 'transparent', padding: '5px 0' }}>
+                            <MathComponent formula={step.math} displayMode={true} />
+                          </div>
                         </div>
                       </div>
                     ))}

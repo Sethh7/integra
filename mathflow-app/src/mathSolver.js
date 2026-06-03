@@ -409,6 +409,55 @@ function normalizeString(str) {
     .trim();
 }
 
+// Higienizador e tradutor de comandos e termos em linguagem natural
+function cleanNaturalLanguageQuery(queryText) {
+  let expr = queryText.toLowerCase().trim();
+  
+  // 1. Traduzir termos matemáticos e envelopar funções primeiro para proteger o argumento
+  expr = expr
+    .replace(/²/g, '^2')
+    .replace(/³/g, '^3')
+    .replace(/ao\s+quadrado/gi, '^2')
+    .replace(/ao\s+cubo/gi, '^3')
+    .replace(/e\s+elevado\s+a(o)?\s+([a-z0-9()]+)/gi, 'e^($2)')
+    .replace(/elevado\s+a(o)?\s+([a-z0-9()]+)/gi, '^($2)')
+    .replace(/dividido\s+por|sobre/gi, '/')
+    .replace(/vezes|multiplicado\s+por/gi, '*')
+    .replace(/raiz\s+cubica\s+de|raiz\s+cúbica\s+de/gi, 'cbrt')
+    .replace(/\b(seno|sen|sin)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'sin($2)')
+    .replace(/\b(cosseno|cos)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'cos($2)')
+    .replace(/\b(tangente|tan|tg)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'tan($2)')
+    .replace(/\b(raiz\s+quadrada|raiz)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'sqrt($2)')
+    .replace(/\b(logaritmo\s+natural|ln)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'ln($2)')
+    .replace(/\b(logaritmo|log)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'log($2)');
+
+  // 2. Remover prefixos de comandos em linguagem natural
+  const prefixes = [
+    /^(calcule|resolva|encontre|determine|ache|calcular|resolver|achar)\s+(a\s+)?integral\s+(de\s+|da\s+função\s+de\s+|da\s+funcao\s+de\s+|da\s+função\s+|da\s+funcao\s+|do\s+|da\s+)?/gi,
+    /^integre\s+(a\s+função\s+|a\s+funcao\s+|a\s+)?/gi,
+    /^integral\s+(de\s+|da\s+função\s+de\s+|da\s+funcao\s+de\s+|da\s+função\s+|da\s+funcao\s+|do\s+|da\s+)?/gi
+  ];
+  
+  for (const prefix of prefixes) {
+    expr = expr.replace(prefix, '');
+  }
+  
+  // 3. Remover sufixos de diferença ou diferenciação comuns (fora do argumento da função)
+  const suffixes = [
+    /\s+(em|com)\s+relac(a|ã)o\s+a\s+\w+$/gi,
+    /\s+no\s+intervalo\s+.*$/gi,
+    /\s+dx$/gi,
+    /\s+de\s+x$/gi
+  ];
+  
+  for (const suffix of suffixes) {
+    expr = expr.replace(suffix, '');
+  }
+
+  expr = expr.replace(/\s+/g, ' ').trim();
+  return expr;
+}
+
 /**
  * Função principal do solucionador.
  * Recebe a busca do usuário e retorna a solução matemática analítica,
@@ -417,11 +466,22 @@ function normalizeString(str) {
 export function solveIntegral(queryText) {
   const normalized = normalizeString(queryText);
   
-  // 1. Verificar se é uma das integrais predefinidas
+  // 1. Verificar se é uma das integrais predefinidas com busca robusta (removendo espaços e normalizando expoentes)
+  const normalizedCompare = normalized
+    .replace(/²/g, '^2')
+    .replace(/³/g, '^3')
+    .replace(/\s+/g, '');
+
   for (const key of Object.keys(preDefinedIntegrals)) {
-    const normKey = normalizeString(key);
-    // Casos em que digita exatamente a pílula ou partes chave dela
-    if (normalized.includes(normKey) || normKey.includes(normalized) || normalized.includes(preDefinedIntegrals[key].normalizedQuery)) {
+    const normKey = normalizeString(key).replace(/\s+/g, '');
+    const normQueryVal = normalizeString(preDefinedIntegrals[key].normalizedQuery).replace(/\s+/g, '');
+    
+    if (
+      normalizedCompare.includes(normKey) || 
+      normKey.includes(normalizedCompare) || 
+      normalizedCompare.includes(normQueryVal) ||
+      normQueryVal.includes(normalizedCompare)
+    ) {
       return {
         ...preDefinedIntegrals[key],
         isGeneric: false
@@ -429,38 +489,25 @@ export function solveIntegral(queryText) {
     }
   }
 
-  // 2. Fallback: Lógica genérica usando math.js
-  // Vamos extrair a função. Se digitou "integral de [função] dx" ou apenas "[função]"
-  let mathExpr = queryText;
-  
-  // Regex simples para tentar capturar o conteúdo dentro de "integral de ... dx"
-  const match = queryText.match(/(?:integral\s+de\s+)?(.*?)(?:\s*dx)?$/i);
-  if (match && match[1]) {
-    mathExpr = match[1].trim();
-  }
-
-  // Tratamentos para expressões comuns caso o usuário digite com símbolos informais
-  mathExpr = mathExpr
-    .replace(/²/g, '^2')
-    .replace(/³/g, '^3')
-    .replace(/\b(sen|sin)\s+de\s+([a-zA-Z0-9()]+)/gi, 'sin($2)')
-    .replace(/\b(sen|sin)\s+([a-zA-Z0-9()]+)/gi, 'sin($2)')
-    .replace(/\b(cos)\s+de\s+([a-zA-Z0-9()]+)/gi, 'cos($2)')
-    .replace(/\b(cos)\s+([a-zA-Z0-9()]+)/gi, 'cos($2)')
-    .replace(/\b(tan)\s+de\s+([a-zA-Z0-9()]+)/gi, 'tan($2)')
-    .replace(/\b(tan)\s+([a-zA-Z0-9()]+)/gi, 'tan($2)')
-    .replace(/\braiz\s+de\s+([a-zA-Z0-9()]+)/gi, 'sqrt($1)')
-    .replace(/\braiz\s+([a-zA-Z0-9()]+)/gi, 'sqrt($1)')
-    .replace(/\bsen\b/gi, 'sin')
-    .replace(/\bsec\b/gi, 'sec')
-    .replace(/\btg\b/gi, 'tan');
+  // 2. Fallback: Lógica genérica usando math.js com limpeza prévia de linguagem natural
+  let mathExpr = cleanNaturalLanguageQuery(queryText);
 
   try {
+    const parsed = math.parse(mathExpr);
+    // Identificar símbolos e variáveis extras (ex: y, z, a)
+    const symbols = parsed.filter(node => node.isSymbolNode);
+    const checkScope = { x: 1 };
+    symbols.forEach(sym => {
+      if (typeof math[sym.name] !== 'function' && sym.name !== 'x') {
+        checkScope[sym.name] = 1; // Valor padrão para outras variáveis (integrais parciais)
+      }
+    });
+
     // Tenta compilar a função matemática com o mathjs
     const compiled = math.compile(mathExpr);
     
-    // Testa se a função é válida avaliando em x = 1
-    compiled.evaluate({ x: 1 });
+    // Testa se a função é válida avaliando com o escopo completo
+    compiled.evaluate(checkScope);
 
     // Se compilou com sucesso, criamos o solucionador dinâmico genérico!
     // Para a integral analítica indefinida, se for um polinômio simples (ex: x^3),
@@ -497,7 +544,7 @@ export function solveIntegral(queryText) {
       ];
     } else {
       // Passos genéricos de alto nível elegantes
-      latexResult = `\\int (${math.parse(mathExpr).toTex()}) \\, dx + C`;
+      latexResult = 'F(x) + C';
       steps = [
         {
           title: 'Passo 1: Analisar a Expressão',
@@ -525,7 +572,13 @@ export function solveIntegral(queryText) {
       functionName: `f(x) = ${mathExpr}`,
       evaluate: (x) => {
         try {
-          return compiled.evaluate({ x });
+          const evalScope = { x };
+          symbols.forEach(sym => {
+            if (typeof math[sym.name] !== 'function' && sym.name !== 'x') {
+              evalScope[sym.name] = 1;
+            }
+          });
+          return compiled.evaluate(evalScope);
         } catch {
           return 0;
         }
@@ -584,21 +637,30 @@ export function formatFriendlyResult(latexText) {
   // Remover símbolos de espaço LaTeX
   result = result.replace(/\\,/g, ' ');
   
-  // Remover símbolos integrais e operadores LaTeX
-  result = result.replace(/\\int\s*/g, '');
+  // Converter símbolo de integral
+  result = result.replace(/\\int\s*/g, '∫ ');
   result = result.replace(/\\cdot/g, '·');
   result = result.replace(/\\left\(/g, '(');
   result = result.replace(/\\right\)/g, ')');
   result = result.replace(/\\neq/g, '≠');
   
-  // Converter funções trigonométricas e logarítmicas
-  result = result.replace(/\\sin/g, 'sin');
+  // Converter operadores e multiplicadores de programação por matemáticos
+  result = result.replace(/\*/g, ' · ');
+
+  // Converter funções trigonométricas e logarítmicas para nomenclatura em Português
+  result = result.replace(/\\sin/g, 'sen');
   result = result.replace(/\\cos/g, 'cos');
-  result = result.replace(/\\tan/g, 'tan');
-  result = result.replace(/\\arctan/g, 'arctan');
-  result = result.replace(/\\arcsin/g, 'arcsin');
+  result = result.replace(/\\tan/g, 'tg');
+  result = result.replace(/\\arctan/g, 'arctg');
+  result = result.replace(/\\arcsin/g, 'arcsen');
   result = result.replace(/\\arccos/g, 'arccos');
   result = result.replace(/\\ln/g, 'ln');
+
+  // Adicional para nomenclatura pura sem LaTeX
+  result = result.replace(/\bsin\b/g, 'sen');
+  result = result.replace(/\btan\b/g, 'tg');
+  result = result.replace(/\barctan\b/g, 'arctg');
+  result = result.replace(/\barcsin\b/g, 'arcsen');
   
   // Simplificar expoentes com adição: x^{2+1} → x^3
   result = result.replace(/\^\{(\d+)\+(\d+)\}/g, (match, a, b) => {
@@ -612,20 +674,60 @@ export function formatFriendlyResult(latexText) {
     return String(sum);
   });
   
-  // Converter frações ANTES de remover chaves: \frac{x^3}{3} → x^3/3
-  result = result.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, (match, a, b) => {
-    a = a.replace(/[{}]/g, '');
-    b = b.replace(/[{}]/g, '');
-    return `${a}/${b}`;
-  });
+  // Converter frações ANTES de remover chaves utilizando um pareamento recursivo/emparelhado
+  // para lidar corretamente com chaves aninhadas nas frações
+  while (result.includes('\\frac{')) {
+    const index = result.indexOf('\\frac{');
+    let braceCount = 0;
+    let numStart = index + 5;
+    let numEnd = -1;
+    for (let i = numStart; i < result.length; i++) {
+      if (result[i] === '{') braceCount++;
+      if (result[i] === '}') {
+        braceCount--;
+        if (braceCount === 0) {
+          numEnd = i;
+          break;
+        }
+      }
+    }
+    if (numEnd === -1) break;
+    const numerator = result.substring(numStart + 1, numEnd);
+    
+    let denStart = numEnd + 1;
+    if (result[denStart] !== '{') break;
+    let denEnd = -1;
+    braceCount = 0;
+    for (let i = denStart; i < result.length; i++) {
+      if (result[i] === '{') braceCount++;
+      if (result[i] === '}') {
+        braceCount--;
+        if (braceCount === 0) {
+          denEnd = i;
+          break;
+        }
+      }
+    }
+    if (denEnd === -1) break;
+    const denominator = result.substring(denStart + 1, denEnd);
+    
+    const formattedNum = numerator.includes('+') || numerator.includes('-') || numerator.includes('/') ? `(${numerator})` : numerator;
+    const formattedDen = denominator.includes('+') || denominator.includes('-') || denominator.includes('/') ? `(${denominator})` : denominator;
+    
+    const fractionReplacement = `${formattedNum}/${formattedDen}`;
+    result = result.substring(0, index) + fractionReplacement + result.substring(denEnd + 1);
+  }
   
   // Remover completamente qualquer \frac que ainda reste (malformado)
   result = result.replace(/\\frac/g, '');
   
-  // Converter expoentes COM chaves: x^{2} → x² (MAS não variáveis tipo e^{2x})
-  result = result.replace(/\^\{(\d+)\}/g, (match, exp) => {
+  // Converter expoentes complexos com chaves: x^{3/2} → x^(3/2)
+  result = result.replace(/\^\{([^}]+)\}/g, (match, exp) => {
     const superscripts = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
-    return superscripts[parseInt(exp)] || '^' + exp;
+    if (/^\d+$/.test(exp)) {
+      return superscripts[parseInt(exp)] || '^' + exp;
+    }
+    return `^(${exp})`;
   });
   
   // Remover chaves restantes
@@ -637,8 +739,10 @@ export function formatFriendlyResult(latexText) {
     return superscripts[parseInt(exp)] || '^' + exp;
   });
   
-  // Remover "dx" sozinho quando não está em contexto de função
-  result = result.replace(/\s+dx(?![a-z_])/g, '');
+  // Remover "dx" somente se não houver um símbolo de integral "∫" ou se não for uma equação diferencial
+  if (!result.includes('∫') && !/^(du|dx)\s*=/i.test(result.trim())) {
+    result = result.replace(/\s+dx(?![a-z_])/g, '');
+  }
   
   // Remover "Termo n:" prefixo
   result = result.replace(/Termo\s+\d+:\s*/gi, '');
