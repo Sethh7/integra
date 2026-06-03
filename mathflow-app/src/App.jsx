@@ -78,8 +78,8 @@ export default function App() {
     }
   }, [solvedData, limits]);
 
-  // Função para executar a resolução (com simulação de carregamento fluido)
-  const handleSolve = (queryToSolve) => {
+  // Função para executar a resolução (assíncrona — suporta chamada à API de IA)
+  const handleSolve = async (queryToSolve) => {
     const text = queryToSolve || inputText;
     if (!text.trim()) return;
 
@@ -92,23 +92,26 @@ export default function App() {
     
     const msgTimer1 = setTimeout(() => {
       setLoadingMsg('Aplicando as regras analíticas de cálculo...');
-    }, 550);
+    }, 800);
 
     const msgTimer2 = setTimeout(() => {
-      setLoadingMsg('Calculando pontos e preparando gráfico interativo...');
-    }, 1100);
+      setLoadingMsg('Gerando explicações passo a passo e modo tutor...');
+    }, 2000);
 
-    const finishTimer = setTimeout(() => {
-      setIsLoading(false);
-      const result = solveIntegral(text);
-      
+    const msgTimer3 = setTimeout(() => {
+      setLoadingMsg('Preparando gráfico interativo...');
+    }, 3500);
+
+    try {
+      const result = await solveIntegral(text);
+
       if (result.error) {
         setErrorMessage(result.error);
         return;
       }
 
       setSolvedData(result);
-      
+
       // Configurar limites iniciais
       const defaultLimits = result.defaultLimits || { a: 0, b: 2 };
       setLimits(defaultLimits);
@@ -128,20 +131,21 @@ export default function App() {
       };
 
       setHistory((prev) => {
-        // Evita duplicados idênticos nas últimas posições
         const filtered = prev.filter(item => item.query.toLowerCase() !== text.toLowerCase());
-        const updated = [newHistoryItem, ...filtered].slice(0, 50); // limita a 50 itens
+        const updated = [newHistoryItem, ...filtered].slice(0, 50);
         localStorage.setItem('integra_history', JSON.stringify(updated));
         return updated;
       });
 
-    }, 1600);
-
-    return () => {
+    } catch (err) {
+      console.error('Erro ao resolver integral:', err);
+      setErrorMessage('Ocorreu um erro inesperado ao processar a integral. Verifique a expressão e tente novamente.');
+    } finally {
       clearTimeout(msgTimer1);
       clearTimeout(msgTimer2);
-      clearTimeout(finishTimer);
-    };
+      clearTimeout(msgTimer3);
+      setIsLoading(false);
+    }
   };
 
   // Trata clique nas pílulas de exemplo

@@ -410,148 +410,297 @@ function normalizeString(str) {
 }
 
 /**
- * Função principal do solucionador.
- * Recebe a busca do usuário e retorna a solução matemática analítica,
- * explicações passo a passo e funções para gráfico e integração.
+ * Extrai e normaliza a expressão matemática de uma query em linguagem natural.
+ * Ex: "integral de x^2 + 3x dx" → "x^2 + 3x"
+ *     "integral de sen(x) cos(x) dx" → "sin(x)*cos(x)"
  */
-export function solveIntegral(queryText) {
-  const normalized = normalizeString(queryText);
-  
-  // 1. Verificar se é uma das integrais predefinidas
-  for (const key of Object.keys(preDefinedIntegrals)) {
-    const normKey = normalizeString(key);
-    // Casos em que digita exatamente a pílula ou partes chave dela
-    if (normalized.includes(normKey) || normKey.includes(normalized) || normalized.includes(preDefinedIntegrals[key].normalizedQuery)) {
-      return {
-        ...preDefinedIntegrals[key],
-        isGeneric: false
-      };
-    }
-  }
-
-  // 2. Fallback: Lógica genérica usando math.js
-  // Vamos extrair a função. Se digitou "integral de [função] dx" ou apenas "[função]"
+function extractMathExpr(queryText) {
   let mathExpr = queryText;
-  
-  // Regex simples para tentar capturar o conteúdo dentro de "integral de ... dx"
-  const match = queryText.match(/(?:integral\s+de\s+)?(.*?)(?:\s*dx)?$/i);
+
+  // Tenta capturar o conteúdo dentro de "integral de ... dx"
+  const match = queryText.match(/(?:integral\s+de\s+)?(.*?)(?:\s*dx\s*)?$/i);
   if (match && match[1]) {
     mathExpr = match[1].trim();
   }
 
-  // Tratamentos para expressões comuns caso o usuário digite com símbolos informais
+  // Normaliza símbolos e palavras comuns em português
   mathExpr = mathExpr
     .replace(/²/g, '^2')
     .replace(/³/g, '^3')
-    .replace(/\b(sen|sin)\s+de\s+([a-zA-Z0-9()]+)/gi, 'sin($2)')
-    .replace(/\b(sen|sin)\s+([a-zA-Z0-9()]+)/gi, 'sin($2)')
-    .replace(/\b(cos)\s+de\s+([a-zA-Z0-9()]+)/gi, 'cos($2)')
-    .replace(/\b(cos)\s+([a-zA-Z0-9()]+)/gi, 'cos($2)')
-    .replace(/\b(tan)\s+de\s+([a-zA-Z0-9()]+)/gi, 'tan($2)')
-    .replace(/\b(tan)\s+([a-zA-Z0-9()]+)/gi, 'tan($2)')
-    .replace(/\braiz\s+de\s+([a-zA-Z0-9()]+)/gi, 'sqrt($1)')
-    .replace(/\braiz\s+([a-zA-Z0-9()]+)/gi, 'sqrt($1)')
+    .replace(/\b(sen|sin)\s+de\s+([a-zA-Z0-9()^*+\-./]+)/gi, 'sin($2)')
+    .replace(/\b(sen|sin)\s*\(([^)]+)\)/gi, 'sin($2)')
+    .replace(/\b(sen|sin)\s+([a-zA-Z0-9()^*+\-.]+)/gi, 'sin($2)')
+    .replace(/\b(cos)\s+de\s+([a-zA-Z0-9()^*+\-./]+)/gi, 'cos($2)')
+    .replace(/\b(cos)\s*\(([^)]+)\)/gi, 'cos($2)')
+    .replace(/\b(cos)\s+([a-zA-Z0-9()^*+\-.]+)/gi, 'cos($2)')
+    .replace(/\b(tan|tg)\s+de\s+([a-zA-Z0-9()^*+\-./]+)/gi, 'tan($2)')
+    .replace(/\b(tan|tg)\s*\(([^)]+)\)/gi, 'tan($2)')
+    .replace(/\b(tan|tg)\s+([a-zA-Z0-9()^*+\-.]+)/gi, 'tan($2)')
+    .replace(/\braiz\s+de\s+([a-zA-Z0-9()^*+\-./]+)/gi, 'sqrt($1)')
+    .replace(/\braiz\s*\(([^)]+)\)/gi, 'sqrt($1)')
+    .replace(/\braiz\s+([a-zA-Z0-9()^*+\-.]+)/gi, 'sqrt($1)')
+    .replace(/\bsqrt\s+de\s+([a-zA-Z0-9()^*+\-./]+)/gi, 'sqrt($1)')
+    .replace(/\bln\s+de\s+([a-zA-Z0-9()^*+\-./]+)/gi, 'ln($1)')
+    .replace(/\bln\s+([a-zA-Z0-9()^*+\-.]+)/gi, 'ln($1)')
+    .replace(/\be\s*\^\s*\(([^)]+)\)/gi, 'e^($1)')
     .replace(/\bsen\b/gi, 'sin')
+    .replace(/\btg\b/gi, 'tan')
     .replace(/\bsec\b/gi, 'sec')
-    .replace(/\btg\b/gi, 'tan');
+    .trim();
 
-  try {
-    // Tenta compilar a função matemática com o mathjs
-    const compiled = math.compile(mathExpr);
-    
-    // Testa se a função é válida avaliando em x = 1
-    compiled.evaluate({ x: 1 });
+  return mathExpr;
+}
 
-    // Se compilou com sucesso, criamos o solucionador dinâmico genérico!
-    // Para a integral analítica indefinida, se for um polinômio simples (ex: x^3),
-    // podemos gerar a antiderivada real. Caso contrário, mostramos uma antiderivada
-    // simbólica elegante baseada no compilador do mathjs ou mockada de forma elegante.
-    let latexFormula = `\\int (${math.parse(mathExpr).toTex()}) \\, dx`;
-    let latexResult = 'F(x) + C';
-    let rawResult = 'F(x) + C';
-    let steps = [];
+/**
+ * Normaliza uma expressão matemática para comparação de igualdade.
+ */
+function normalizeMathExpr(expr) {
+  return expr
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/²/g, '^2')
+    .replace(/³/g, '^3')
+    .replace(/\bsen\b/g, 'sin')
+    .replace(/\btg\b/g, 'tan')
+    .replace(/\s+/g, '')
+    .replace(/\*/g, '')
+    .trim();
+}
 
-    // Lógica para polinômios simples da forma x^n ou ax^n + bx^m
-    const polyMatch = mathExpr.match(/^x\^([0-9]+)$/);
-    if (polyMatch) {
-      const n = parseInt(polyMatch[1]);
-      const newN = n + 1;
-      latexResult = `\\frac{x^{${newN}}}{${newN}} + C`;
-      rawResult = `x^${newN}/${newN} + C`;
-      steps = [
-        {
-          title: 'Passo 1: Aplicar a Regra da Potência',
-          desc: `Esta expressão é uma potência simples de x da forma x^n. A regra geral nos diz para adicionar 1 ao expoente e dividir pelo novo expoente:`,
-          math: `\\int x^n \\, dx = \\frac{x^{n+1}}{n+1} + C`
-        },
-        {
-          title: 'Passo 2: Calcular a soma',
-          desc: `Somando 1 ao expoente n = ${n}:`,
-          math: `n + 1 = ${n} + 1 = ${newN}`
-        },
-        {
-          title: 'Passo 3: Montar o resultado final',
-          desc: `Montamos a fração com o novo expoente e somamos a constante C:`,
-          math: `\\frac{x^{${newN}}}{${newN}} + C`
-        }
-      ];
-    } else {
-      // Passos genéricos de alto nível elegantes
-      latexResult = `\\int (${math.parse(mathExpr).toTex()}) \\, dx + C`;
-      steps = [
-        {
-          title: 'Passo 1: Analisar a Expressão',
-          desc: 'Identificamos os termos da função integranda e verificamos se há propriedades de linearidade a aplicar (somas, coeficientes constantes):',
-          math: `f(x) = ${math.parse(mathExpr).toTex()}`
-        },
-        {
-          title: 'Passo 2: Integrar numericamente ou buscar primitiva',
-          desc: 'Utilizamos técnicas avançadas de antiderivação para encontrar a função primitiva correspondente F(x):',
-          math: `\\int f(x) \\, dx = F(x) + C`
-        },
-        {
-          title: 'Passo 3: Visualizar Gráfico de Integração',
-          desc: 'Veja no gráfico interativo abaixo a área sob a curva f(x) sendo integrada de forma 100% precisa em tempo real!',
-          math: `\\text{Área} = \\int_{a}^{b} f(x) \\, dx`
-        }
-      ];
+/**
+ * Tenta fazer match entre a query do usuário e as integrais predefinidas.
+ * Usa apenas igualdade exata (após normalização) para evitar falsos positivos.
+ */
+function findPreDefinedMatch(queryText) {
+  const normalizedQuery = normalizeString(queryText);
+  const extractedExpr = normalizeMathExpr(extractMathExpr(queryText));
+
+  for (const key of Object.keys(preDefinedIntegrals)) {
+    const entry = preDefinedIntegrals[key];
+    const normKey = normalizeString(key);
+    const normExprCanonical = normalizeMathExpr(entry.normalizedQuery);
+
+    // 1. Match exato da query completa com a chave predefinida
+    if (normalizedQuery === normKey) {
+      return entry;
     }
 
-    return {
-      query: queryText,
-      latexFormula,
-      latexResult,
-      rawResult,
-      functionName: `f(x) = ${mathExpr}`,
-      evaluate: (x) => {
-        try {
-          return compiled.evaluate({ x });
-        } catch {
-          return 0;
-        }
-      },
-      defaultLimits: { a: 0, b: 2 },
-      sliderLimits: { min: -5, max: 5, step: 0.1 },
-      steps,
-      isGeneric: true,
-      tutorSteps: [
-        {
-          question: `Olá! Vamos guiar você no estudo de f(x) = ${mathExpr}. Qual é a sua principal dúvida sobre o cálculo dessa integral?`,
-          options: [
-            { text: 'Gostaria de ver o gráfico da área integrada', isCorrect: true, feedback: 'Ótimo! Você pode arrastar os controles de limite a e b abaixo do gráfico para ver a área e o valor numérico mudarem instantaneamente!' },
-            { text: 'Quero saber sobre as regras analíticas', isCorrect: true, feedback: 'Excelente! A lista passo a passo na aba "Resolver" mostra as principais abordagens teóricas para este problema.' }
-          ],
-          tip: 'Esta é uma função personalizada. Use os controles de gráfico interativo!'
-        }
-      ]
-    };
+    // 2. A query completa contém a chave predefinida como substring
+    if (normalizedQuery.includes(normKey)) {
+      return entry;
+    }
 
-  } catch (error) {
-    // Se falhar na compilação matemática, retorna um erro amigável
-    return {
-      success: false,
-      error: 'Não consegui compreender a expressão matemática informada. Tente usar uma das integrais de exemplo ou uma expressão simples como "x^2 + 5".'
-    };
+    // 3. Igualdade exata entre a expressão extraída e a normalizedQuery da entrada
+    if (extractedExpr === normExprCanonical) {
+      return entry;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Chama a API da Anthropic para resolver analiticamente qualquer integral
+ * que não tenha correspondência nas predefinidas.
+ * Retorna um objeto completo com todos os campos necessários para a aplicação.
+ */
+async function solveWithAI(queryText, mathExpr) {
+  const prompt = `Você é um professor de Cálculo especializado em integrais. O usuário digitou: "${queryText}"
+A expressão matemática extraída é: "${mathExpr}"
+
+Resolva analiticamente a integral indefinida desta expressão e retorne APENAS um JSON válido (sem markdown, sem texto extra) com esta estrutura exata:
+
+{
+  "latexFormula": "string com \\int (expressão em LaTeX) \\, dx",
+  "latexResult": "string com o resultado em LaTeX (ex: \\\\frac{x^3}{3} + C)",
+  "rawResult": "string legível do resultado (ex: x^3/3 + C)",
+  "functionName": "string no formato f(x) = expressão",
+  "evaluateCode": "código JavaScript puro da função. APENAS o corpo da arrow function com parâmetro x. Use Math.sin, Math.cos, Math.exp, Math.log, Math.sqrt, Math.pow, Math.abs, etc. Exemplo: Math.pow(x, 2) + 3 * x",
+  "defaultLimits": { "a": número, "b": número },
+  "sliderLimits": { "min": número, "max": número, "step": 0.1 },
+  "steps": [
+    {
+      "title": "Passo N: Nome do passo",
+      "desc": "Explicação em português do passo",
+      "math": "expressão LaTeX do passo"
+    }
+  ],
+  "tutorSteps": [
+    {
+      "question": "Pergunta didática ao aluno sobre esta integral",
+      "options": [
+        { "text": "opção A", "isCorrect": false, "feedback": "explicação por que está errada" },
+        { "text": "opção B (correta)", "isCorrect": true, "feedback": "explicação do porquê está correta" },
+        { "text": "opção C", "isCorrect": false, "feedback": "explicação por que está errada" }
+      ],
+      "tip": "Dica curta para o aluno"
+    }
+  ]
+}
+
+Regras importantes:
+- Forneça 3 a 6 steps detalhados mostrando o raciocínio matemático completo
+- Forneça 2 a 4 tutorSteps pedagógicos, cada um com 2 ou 3 opções (exatamente 1 correta por passo)
+- evaluateCode deve ser a FUNÇÃO ORIGINAL f(x) a ser integrada (não a antiderivada), pois é usada para o gráfico
+- Se a função não é definida para alguns valores de x (ex: ln(x) para x<=0, sqrt(x) para x<0), adicione verificação no evaluateCode
+- Para funções trigonométricas use Math.sin, Math.cos, Math.tan
+- Para e^x use Math.exp(x), para ln(x) use Math.log(x)
+- defaultLimits deve ser um intervalo interessante para visualizar a integral
+- sliderLimits deve cobrir o domínio relevante da função
+- Responda APENAS o JSON, sem nenhum texto antes ou depois`;
+
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  const text = data.content
+    .filter(b => b.type === 'text')
+    .map(b => b.text)
+    .join('');
+
+  // Remove possíveis marcadores de código markdown antes de parsear
+  const clean = text.replace(/```json\s*/gi, '').replace(/```\s*/gi, '').trim();
+  const parsed = JSON.parse(clean);
+
+  // Constrói a função evaluate a partir do código retornado pela IA
+  // eslint-disable-next-line no-new-func
+  const evaluateFn = new Function('x', `
+    try {
+      return (${parsed.evaluateCode});
+    } catch(e) {
+      return 0;
+    }
+  `);
+
+  return {
+    query: queryText,
+    latexFormula: parsed.latexFormula,
+    latexResult: parsed.latexResult,
+    rawResult: parsed.rawResult,
+    functionName: parsed.functionName,
+    evaluate: evaluateFn,
+    defaultLimits: parsed.defaultLimits || { a: 0, b: 2 },
+    sliderLimits: parsed.sliderLimits || { min: -5, max: 5, step: 0.1 },
+    steps: parsed.steps || [],
+    tutorSteps: parsed.tutorSteps || [],
+    isGeneric: true
+  };
+}
+
+/**
+ * Função principal do solucionador (assíncrona).
+ * Tenta match com integrais predefinidas primeiro.
+ * Se não encontrar, usa a API da Anthropic para resolver qualquer integral.
+ */
+export async function solveIntegral(queryText) {
+  // 1. Tentar match com as integrais predefinidas (matching flexível)
+  const predef = findPreDefinedMatch(queryText);
+  if (predef) {
+    return { ...predef, isGeneric: false };
+  }
+
+  // 2. Extrair expressão matemática da query
+  const mathExpr = extractMathExpr(queryText);
+
+  // 3. Resolver via API da Anthropic
+  try {
+    return await solveWithAI(queryText, mathExpr);
+  } catch (aiError) {
+    console.error('Erro na API de IA:', aiError);
+
+    // 4. Último fallback: tenta compilar com mathjs para pelo menos mostrar o gráfico
+    try {
+      const exprForMath = mathExpr
+        .replace(/\bsin\b/g, 'sin')
+        .replace(/\bcos\b/g, 'cos')
+        .replace(/\btan\b/g, 'tan');
+
+      const compiled = math.compile(exprForMath);
+      compiled.evaluate({ x: 1 }); // valida
+
+      let latexFormula = `\\int (${math.parse(exprForMath).toTex()}) \\, dx`;
+
+      // Tenta resolver polinômio simples x^n
+      const polyMatch = exprForMath.match(/^x\^([0-9]+)$/);
+      let latexResult = 'F(x) + C';
+      let rawResult = 'F(x) + C';
+      let steps = [];
+
+      if (polyMatch) {
+        const n = parseInt(polyMatch[1]);
+        const newN = n + 1;
+        latexResult = `\\frac{x^{${newN}}}{${newN}} + C`;
+        rawResult = `x^${newN}/${newN} + C`;
+        steps = [
+          {
+            title: 'Passo 1: Aplicar a Regra da Potência',
+            desc: `Potência simples x^n: adicione 1 ao expoente e divida pelo novo expoente.`,
+            math: `\\int x^n \\, dx = \\frac{x^{n+1}}{n+1} + C`
+          },
+          {
+            title: 'Passo 2: Resultado Final',
+            desc: `Com n = ${n}, o novo expoente é ${newN}:`,
+            math: `\\frac{x^{${newN}}}{${newN}} + C`
+          }
+        ];
+      } else {
+        steps = [
+          {
+            title: 'Passo 1: Expressão Identificada',
+            desc: 'A expressão foi reconhecida. O gráfico interativo está disponível para visualização da área.',
+            math: `f(x) = ${math.parse(exprForMath).toTex()}`
+          },
+          {
+            title: 'Passo 2: Cálculo Numérico Disponível',
+            desc: 'Use os sliders no gráfico para calcular a integral definida numericamente com alta precisão.',
+            math: `\\int_{a}^{b} f(x) \\, dx`
+          }
+        ];
+      }
+
+      return {
+        query: queryText,
+        latexFormula,
+        latexResult,
+        rawResult,
+        functionName: `f(x) = ${mathExpr}`,
+        evaluate: (x) => {
+          try { return compiled.evaluate({ x }); } catch { return 0; }
+        },
+        defaultLimits: { a: 0, b: 2 },
+        sliderLimits: { min: -5, max: 5, step: 0.1 },
+        steps,
+        isGeneric: true,
+        tutorSteps: [
+          {
+            question: `Vamos estudar f(x) = ${mathExpr}. O gráfico interativo está disponível. O que você gostaria de explorar?`,
+            options: [
+              { text: 'Ver a área integrada no gráfico', isCorrect: true, feedback: 'Ótimo! Arraste os controles a e b para ver a área e o valor numérico em tempo real.' },
+              { text: 'Entender o conceito de antiderivada', isCorrect: true, feedback: 'A antiderivada F(x) é a função cuja derivada retorna f(x). A constante C representa a família infinita de antiderivadas.' }
+            ],
+            tip: 'Use os controles do gráfico interativo para explorar!'
+          }
+        ]
+      };
+
+    } catch {
+      return {
+        success: false,
+        error: 'Não consegui compreender a expressão matemática informada. Verifique a sintaxe e tente novamente. Exemplos válidos: "x^2 + 3x", "sin(x)*cos(x)", "e^(2x)", "ln(x)".'
+      };
+    }
   }
 }
 
