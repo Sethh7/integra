@@ -443,7 +443,17 @@ export function solveIntegral(queryText) {
   mathExpr = mathExpr
     .replace(/²/g, '^2')
     .replace(/³/g, '^3')
-    .replace(/sen/g, 'sin');
+    .replace(/\b(sen|sin)\s+de\s+([a-zA-Z0-9()]+)/gi, 'sin($2)')
+    .replace(/\b(sen|sin)\s+([a-zA-Z0-9()]+)/gi, 'sin($2)')
+    .replace(/\b(cos)\s+de\s+([a-zA-Z0-9()]+)/gi, 'cos($2)')
+    .replace(/\b(cos)\s+([a-zA-Z0-9()]+)/gi, 'cos($2)')
+    .replace(/\b(tan)\s+de\s+([a-zA-Z0-9()]+)/gi, 'tan($2)')
+    .replace(/\b(tan)\s+([a-zA-Z0-9()]+)/gi, 'tan($2)')
+    .replace(/\braiz\s+de\s+([a-zA-Z0-9()]+)/gi, 'sqrt($1)')
+    .replace(/\braiz\s+([a-zA-Z0-9()]+)/gi, 'sqrt($1)')
+    .replace(/\bsen\b/gi, 'sin')
+    .replace(/\bsec\b/gi, 'sec')
+    .replace(/\btg\b/gi, 'tan');
 
   try {
     // Tenta compilar a função matemática com o mathjs
@@ -562,6 +572,113 @@ export function integrateNumerically(evaluateFn, a, b) {
   const result = sum * h;
   // Retorna com 4 casas decimais de precisão
   return isNaN(result) ? 0 : parseFloat(result.toFixed(4));
+}
+
+/**
+ * Converte LaTeX para um formato amigável e legível
+ * Exemplo: \frac{x^3}{3} + \frac{3x^2}{2} + C → x³/3 + 3x²/2 + C
+ */
+export function formatFriendlyResult(latexText) {
+  let result = latexText;
+  
+  // Remover símbolos de espaço LaTeX
+  result = result.replace(/\\,/g, ' ');
+  
+  // Remover símbolos integrais e operadores LaTeX
+  result = result.replace(/\\int\s*/g, '');
+  result = result.replace(/\\cdot/g, '·');
+  result = result.replace(/\\left\(/g, '(');
+  result = result.replace(/\\right\)/g, ')');
+  result = result.replace(/\\neq/g, '≠');
+  
+  // Converter funções trigonométricas e logarítmicas
+  result = result.replace(/\\sin/g, 'sin');
+  result = result.replace(/\\cos/g, 'cos');
+  result = result.replace(/\\tan/g, 'tan');
+  result = result.replace(/\\arctan/g, 'arctan');
+  result = result.replace(/\\arcsin/g, 'arcsin');
+  result = result.replace(/\\arccos/g, 'arccos');
+  result = result.replace(/\\ln/g, 'ln');
+  
+  // Simplificar expoentes com adição: x^{2+1} → x^3
+  result = result.replace(/\^\{(\d+)\+(\d+)\}/g, (match, a, b) => {
+    const sum = parseInt(a) + parseInt(b);
+    return '^' + sum;
+  });
+  
+  // Simplificar números em chaves: {2+1} → 3 (para denominadores, etc)
+  result = result.replace(/\{(\d+)\+(\d+)\}/g, (match, a, b) => {
+    const sum = parseInt(a) + parseInt(b);
+    return String(sum);
+  });
+  
+  // Converter frações ANTES de remover chaves: \frac{x^3}{3} → x^3/3
+  result = result.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, (match, a, b) => {
+    a = a.replace(/[{}]/g, '');
+    b = b.replace(/[{}]/g, '');
+    return `${a}/${b}`;
+  });
+  
+  // Remover completamente qualquer \frac que ainda reste (malformado)
+  result = result.replace(/\\frac/g, '');
+  
+  // Converter expoentes COM chaves: x^{2} → x² (MAS não variáveis tipo e^{2x})
+  result = result.replace(/\^\{(\d+)\}/g, (match, exp) => {
+    const superscripts = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+    return superscripts[parseInt(exp)] || '^' + exp;
+  });
+  
+  // Remover chaves restantes
+  result = result.replace(/[{}]/g, '');
+  
+  // Converter expoentes simples: x^2 → x² (mas NÃO se tiver variável depois, tipo 2x)
+  result = result.replace(/\^(\d)(?![a-z])/g, (match, exp) => {
+    const superscripts = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+    return superscripts[parseInt(exp)] || '^' + exp;
+  });
+  
+  // Remover "dx" sozinho quando não está em contexto de função
+  result = result.replace(/\s+dx(?![a-z_])/g, '');
+  
+  // Remover "Termo n:" prefixo
+  result = result.replace(/Termo\s+\d+:\s*/gi, '');
+  
+  // Remover parênteses desnecessários ao redor de números ou variáveis simples
+  result = result.replace(/\(([a-zA-Z0-9²³⁴⁵⁶⁷⁸⁹+\-/·]+)\)/g, '$1');
+  
+  // Simplificar frações: (a)/(b) → a/b
+  result = result.replace(/\(([^/()]+)\)\/\(([^/()]+)\)/g, '$1/$2');
+  result = result.replace(/\(([^/()]+)\)\/([^/()]+)/g, '$1/$2');
+  result = result.replace(/([^/()]+)\/\(([^/()]+)\)/g, '$1/$2');
+  
+  // Limpar espaços múltiplos
+  result = result.replace(/\s+/g, ' ').trim();
+  
+  return result;
+}
+
+/**
+ * Formata a resposta final em um formato bem legível
+ * Retorna um objeto com formatação legível e a integral
+ */
+export function formatResultDisplay(latexFormula, latexResult) {
+  // Extrair apenas o argumento da integral (removendo o \int e dx)
+  let integralPart = latexFormula;
+  
+  // Remove \int no começo
+  integralPart = integralPart.replace(/^\\int\s*/, '');
+  
+  // Remove \, dx no final
+  integralPart = integralPart.replace(/\\,\s*dx\s*$/, ' dx');
+  
+  // Converte para formato amigável
+  let friendlyIntegral = formatFriendlyResult(integralPart);
+  let friendlyResult = formatFriendlyResult(latexResult);
+  
+  return {
+    integral: `∫ ${friendlyIntegral}`,
+    result: friendlyResult
+  };
 }
 
 /**

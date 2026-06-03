@@ -24,7 +24,7 @@ import {
 } from 'recharts';
 
 import './App.css';
-import { solveIntegral, integrateNumerically, generateChartPoints } from './mathSolver';
+import { solveIntegral, integrateNumerically, generateChartPoints, formatResultDisplay, formatFriendlyResult } from './mathSolver';
 import TutorChat from './TutorChat';
 
 export default function App() {
@@ -365,9 +365,22 @@ export default function App() {
                   </div>
                   <div className="math-result-display">
                     <div className="math-formula">
-                      {solvedData.latexFormula}
-                      <span className="formula-equals">=</span>
-                      <span className="formula-highlight">{solvedData.latexResult}</span>
+                      {(() => {
+                        const formatted = formatResultDisplay(solvedData.latexFormula, solvedData.latexResult);
+                        return (
+                          <>
+                            <div style={{ marginBottom: '12px', fontSize: '15px', fontWeight: '500' }}>
+                              {formatted.integral}
+                            </div>
+                            <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+                              Resultado:
+                            </div>
+                            <span className="formula-highlight" style={{ fontSize: '16px', fontWeight: '600' }}>
+                              {formatted.result}
+                            </span>
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                   <p style={{ fontSize: '14px', color: 'var(--text-secondary)', textAlign: 'center' }}>
@@ -485,7 +498,7 @@ export default function App() {
                         <div className="timeline-content">
                           <div className="step-header">{step.title}</div>
                           <p className="step-desc">{step.desc}</p>
-                          <div className="step-math">{step.math}</div>
+                          <div className="step-math">{formatFriendlyResult(step.math)}</div>
                         </div>
                       </div>
                     ))}
