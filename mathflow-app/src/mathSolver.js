@@ -396,7 +396,7 @@ const preDefinedIntegrals = {
     tutorSteps: [
       {
         title: 'Integração por Partes',
-        focusMath: '\\int \\color{#8b5cf6}{u} \\, \\color{#8b5cf6}{dv} = \\color{#8b5cf6}{uv} - \int \\color{#8b5cf6}{v} \\, \\color{#8b5cf6}{du}',
+        focusMath: '\\int \\color{#8b5cf6}{u} \\, \\color{#8b5cf6}{dv} = \\color{#8b5cf6}{uv} - \\int \\color{#8b5cf6}{v} \\, \\color{#8b5cf6}{du}',
         question: 'Integral de $\\int \\ln(x) \\, dx$! Esta é muito interessante. O logaritmo natural não tem uma integral imediata, mas podemos resolver encarando como um produto: $\\ln(x) \\cdot 1$. Qual método clássico usa produto de duas partes?',
         options: [
           { text: 'Substituição simples', isCorrect: false, feedback: 'Substituição u não ajuda aqui porque não temos a derivada $\\frac{1}{x}$ presente no termo multiplicando.' },
@@ -407,7 +407,7 @@ const preDefinedIntegrals = {
       {
         title: 'Simplificação do Termo v du',
         focusMath: 'x \\ln(x) - \\int \\color{#8b5cf6}{x \\cdot \\frac{1}{x}} \\, dx \\implies x \\ln(x) - \\int \\color{#8b5cf6}{1} \\, dx',
-        question: 'Muito bem! Escolhemos $u = \\ln(x)$ and $dv = dx$. Derivando $u$, temos $du = \\frac{1}{x} \\, dx$. Integrando $dv = dx$, temos $v = x$. Jogando tudo na fórmula: $uv - \\int v \\, du$, o que resta na parte da integral $\\int v \\, du$?',
+        question: 'Muito bem! Escolhemos $u = \\ln(x)$ e $dv = dx$. Derivando $u$, temos $du = \\frac{1}{x} \\, dx$. Integrando $dv = dx$, temos $v = x$. Jogando tudo na fórmula: $uv - \\int v \\, du$, o que resta na parte da integral $\\int v \\, du$?',
         options: [
           { text: '$\\int x \\cdot \\frac{1}{x} \\, dx$, ou seja, $\\int 1 \\, dx$', isCorrect: true, feedback: 'Excelente! Os termos $x$ e $\\frac{1}{x}$ se simplificam para $1$, restando apenas a integral simples de $\\int 1 \\, dx$.' },
           { text: '$\\int x^2 \\, dx$', isCorrect: false, feedback: 'Não, o $x$ multiplica por $\\frac{1}{x}$, o que resulta em $1$, não em $x^2$.' }
@@ -417,12 +417,1387 @@ const preDefinedIntegrals = {
       {
         title: 'Resultado Final',
         focusMath: 'x \\ln(x) - \\color{#8b5cf6}{x} + C',
-        question: 'Isso mesmo! A integral restante é de $\\int 1 \\, dx$, que simplesmente vale $x$. Juntando as duas partes: $uv - {\\text{a integral resolvida}}$, qual é a resposta final?',
+        question: 'Isso mesmo! A integral restante é de $\\int 1 \\, dx$, que simplesmente vale $x$. Juntando as duas partes: $uv - \\text{a integral resolvida}$, qual é a resposta final?',
         options: [
           { text: '$x \\ln(x) - x + C$', isCorrect: true, feedback: 'Espetacular! Você dominou a integração por partes do logaritmo natural! A resposta exata é $x \\ln(x) - x + C$.' },
           { text: '$\\ln(x) - x + C$', isCorrect: false, feedback: 'Falta o termo multiplicador $x$ do início ($u \\cdot v$), que é $\\ln(x) \\cdot x$.' }
         ],
         tip: 'Escreva $u \\cdot v$ menos a integral de 1 (que é $x$), e adicione a constante.'
+      }
+    ]
+  },
+  'integral de x * e^(x^2) dx': {
+    query: 'integral de x * e^(x^2) dx',
+    normalizedQuery: 'x * e^(x^2)',
+    latexFormula: '\\int x {e}^{x^2} \\, dx',
+    latexResult: '\\frac{e^{x^2}}{2} + C',
+    rawResult: 'exp(x^2)/2 + C',
+    functionName: 'f(x) = x * e^(x^2)',
+    evaluate: (x) => x * Math.exp(Math.pow(x, 2)),
+    defaultLimits: { a: 0, b: 1 },
+    sliderLimits: { min: -1.5, max: 1.5, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Substituição U',
+        desc: 'Identificamos que a derivada do expoente $x^2$ é $2x$. Assim, podemos usar a substituição simples:',
+        math: 'u = x^2'
+      },
+      {
+        title: 'Passo 2: Calcular o Diferencial du',
+        desc: 'Derivamos $u$ para obter $du$, que se relaciona com o termo restante da integral:',
+        math: 'du = 2x \\, dx \\implies x \\, dx = \\frac{du}{2}'
+      },
+      {
+        title: 'Passo 3: Substituir e Resolver na Variável u',
+        desc: 'Substituímos os termos na integral e resolvemos a exponencial imediata:',
+        math: '\\int e^u \\frac{du}{2} = \\frac{1}{2} \\int e^u \\, du = \\frac{e^u}{2} + C'
+      },
+      {
+        title: 'Passo 4: Retornar para a Variável original x',
+        desc: 'Substituímos de volta $u = x^2$ para obter a primitiva final:',
+        math: '\\frac{e^{x^2}}{2} + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha da Substituição',
+        focusMath: '\\int \\color{#8b5cf6}{x} e^{\\color{#8b5cf6}{x^2}} \\, dx',
+        question: 'Olá! Temos a integral $\\int x e^{x^2} \\, dx$. Qual substituição $u$ simplificará melhor a expressão?',
+        options: [
+          { text: '$u = x^2$', isCorrect: true, feedback: 'Correto! A derivada de $x^2$ é $2x$, o que ajudará a eliminar o fator $x$ externo.' },
+          { text: '$u = e^{x^2}$', isCorrect: false, feedback: 'Não, substituir a exponencial inteira complicará a diferenciação.' }
+        ],
+        tip: 'Procure colocar o expoente complexo da função exponencial como $u$.'
+      },
+      {
+        title: 'Diferencial du',
+        focusMath: 'u = x^2 \\implies du = \\color{#8b5cf6}{2x \\, dx}',
+        question: 'Dada a substituição $u = x^2$, qual é o diferencial $du$ correspondente?',
+        options: [
+          { text: '$du = 2x \\, dx$', isCorrect: true, feedback: 'Exatamente! Derivando $x^2$ temos $2x$.' },
+          { text: '$du = x \\, dx$', isCorrect: false, feedback: 'Atenção, a derivada de $x^2$ é $2x$, não apenas $x$.' }
+        ],
+        tip: 'Use a regra da potência para derivar $x^2$.'
+      },
+      {
+        title: 'Substituição de Volta',
+        focusMath: '\\frac{e^{\\color{#8b5cf6}{u}}}{2} + C \\implies \\frac{e^{\\color{#8b5cf6}{x^2}}}{2} + C',
+        question: 'Agora, substituindo $u$ por $x^2$ na solução temporária $\\frac{e^u}{2} + C$, qual é a resposta final?',
+        options: [
+          { text: '$\\frac{e^{x^2}}{2} + C$', isCorrect: true, feedback: 'Perfeito! Você concluiu a substituição de variável com sucesso!' },
+          { text: '$e^{x^2} + C$', isCorrect: false, feedback: 'Cuidado! A constante de divisão 2 precisa ser mantida.' }
+        ],
+        tip: 'Substitua o $u$ pelo termo original $x^2$.'
+      }
+    ]
+  },
+  'integral de ln(x)/x dx': {
+    query: 'integral de ln(x)/x dx',
+    normalizedQuery: 'ln(x)/x',
+    latexFormula: '\\int \\frac{\\ln(x)}{x} \\, dx',
+    latexResult: '\\frac{\\ln^2(x)}{2} + C',
+    rawResult: 'log(x)^2/2 + C',
+    functionName: 'f(x) = ln(x)/x',
+    evaluate: (x) => x > 0 ? Math.pow(Math.log(x), 2) / 2 : 0,
+    defaultLimits: { a: 1, b: 3 },
+    sliderLimits: { min: 0.1, max: 6, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Substituição U',
+        desc: 'Reconhecemos que a derivada de $\\ln(x)$ é $\\frac{1}{x}$, que é justamente o fator que acompanha a integral. Definimos:',
+        math: 'u = \\ln(x)'
+      },
+      {
+        title: 'Passo 2: Achar o Diferencial du',
+        desc: 'Derivamos $u$ em relação a $x$:',
+        math: 'du = \\frac{1}{x} \\, dx'
+      },
+      {
+        title: 'Passo 3: Substituir na Integral e Integrar',
+        desc: 'Substituindo $\\ln(x)$ por $u$ e $\\frac{1}{x} dx$ por $du$, a integral se reduz à regra da potência simples:',
+        math: '\\int u \\, du = \\frac{u^2}{2} + C'
+      },
+      {
+        title: 'Passo 4: Retornar para a Variável x',
+        desc: 'Desfazemos a substituição trocando $u$ por $\\ln(x)$:',
+        math: '\\frac{\\ln^2(x)}{2} + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha de u',
+        focusMath: '\\int \\frac{\\color{#8b5cf6}{\\ln(x)}}{\\color{#8b5cf6}{x}} \\, dx',
+        question: 'Como a derivada de $\\ln(x)$ é $\\frac{1}{x}$, qual é a melhor escolha para a variável de substituição?',
+        options: [
+          { text: '$u = \\ln(x)$', isCorrect: true, feedback: 'Correto! Assim simplificamos a fração inteira.' },
+          { text: '$u = \\frac{1}{x}$', isCorrect: false, feedback: 'Não, derivar $\\frac{1}{x}$ gera $-\\frac{1}{x^2}$, que não ajudará.' }
+        ],
+        tip: 'Escolha a função cuja derivada é $\\frac{1}{x}$.'
+      },
+      {
+        title: 'Resultado da Integral',
+        focusMath: '\\frac{\\color{#8b5cf6}{u}^2}{2} + C \\implies \\frac{\\color{#8b5cf6}{\\ln^2(x)}}{2} + C',
+        question: 'Após integrar $u$, obtendo $\\frac{u^2}{2} + C$, qual é a forma final em termos de $x$?',
+        options: [
+          { text: '$\\frac{\\ln^2(x)}{2} + C$', isCorrect: true, feedback: 'Exatamente! Excelente trabalho.' },
+          { text: '$\\ln(x) + C$', isCorrect: false, feedback: 'Não se esqueça de elevar o logaritmo ao quadrado conforme a regra da potência.' }
+        ],
+        tip: 'Substitua $u$ de volta por $\\ln(x)$.'
+      }
+    ]
+  },
+  'integral de sen(x)^3 * cos(x) dx': {
+    query: 'integral de sen(x)^3 * cos(x) dx',
+    normalizedQuery: 'sin(x)^3 * cos(x)',
+    latexFormula: '\\int \\sin^3(x) \\cos(x) \\, dx',
+    latexResult: '\\frac{\\sin^4(x)}{4} + C',
+    rawResult: 'sin(x)^4/4 + C',
+    functionName: 'f(x) = sen^3(x) * cos(x)',
+    evaluate: (x) => Math.pow(Math.sin(x), 4) / 4,
+    defaultLimits: { a: 0, b: Math.PI / 2 },
+    sliderLimits: { min: -Math.PI, max: Math.PI, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Substituição U',
+        desc: 'Como temos $\\sin(x)$ elevado a uma potência multiplicando a sua derivada direta $\\cos(x)$, usamos a substituição:',
+        math: 'u = \\sin(x)'
+      },
+      {
+        title: 'Passo 2: Calcular o Diferencial du',
+        desc: 'Derivamos $u$ para obter $du$:',
+        math: 'du = \\cos(x) \\, dx'
+      },
+      {
+        title: 'Passo 3: Substituir e Resolver',
+        desc: 'Substituímos os termos na integral original:',
+        math: '\\int u^3 \\, du = \\frac{u^4}{4} + C'
+      },
+      {
+        title: 'Passo 4: Retornar à variável original',
+        desc: 'Voltamos para a variável $x$ substituindo $u = \\sin(x)$:',
+        math: '\\frac{\\sin^4(x)}{4} + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Qual Substituição Usar?',
+        focusMath: '\\int \\color{#8b5cf6}{\\sin^3(x)} \\color{#8b5cf6}{\\cos(x)} \\, dx',
+        question: 'Nesta integral de potência trigonométrica, qual substituição simplificará o cálculo?',
+        options: [
+          { text: '$u = \\sin(x)$', isCorrect: true, feedback: 'Perfeito! Como $du = \\cos(x) \\, dx$, a integral se torna imediata.' },
+          { text: '$u = \\cos(x)$', isCorrect: false, feedback: 'Não, pois o diferencial geraria seno com sinal trocado e sobraria seno ao quadrado.' }
+        ],
+        tip: 'Escolha como $u$ a função que está sendo elevada ao expoente 3.'
+      },
+      {
+        title: 'Resultado Final',
+        focusMath: '\\frac{\\color{#8b5cf6}{u}^4}{4} + C \\implies \\frac{\\color{#8b5cf6}{\\sin^4(x)}}{4} + C',
+        question: 'Com a integral de $u^3$ sendo $\\frac{u^4}{4} + C$, qual é a resposta final em termos de $x$?',
+        options: [
+          { text: '$\\frac{\\sin^4(x)}{4} + C$', isCorrect: true, feedback: 'Correto! Parabéns pela resolução.' },
+          { text: '$\\frac{\\cos^4(x)}{4} + C$', isCorrect: false, feedback: 'Lembre-se de que definimos $u = \\sin(x)$, não $\\cos(x)$.' }
+        ],
+        tip: 'Troque $u$ pelo termo $\\sin(x)$.'
+      }
+    ]
+  },
+  'integral de x / (x^2 + 1) dx': {
+    query: 'integral de x / (x^2 + 1) dx',
+    normalizedQuery: 'x / (x^2 + 1)',
+    latexFormula: '\\int \\frac{x}{x^2 + 1} \\, dx',
+    latexResult: '\\frac{1}{2}\\ln(x^2 + 1) + C',
+    rawResult: '0.5 * log(x^2 + 1) + C',
+    functionName: 'f(x) = x / (x^2 + 1)',
+    evaluate: (x) => 0.5 * Math.log(Math.pow(x, 2) + 1),
+    defaultLimits: { a: 0, b: 2 },
+    sliderLimits: { min: -4, max: 4, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Substituição U',
+        desc: 'Notamos que o numerador $x$ é proporcional à derivada do denominador $x^2 + 1$. Escolhemos:',
+        math: 'u = x^2 + 1'
+      },
+      {
+        title: 'Passo 2: Calcular o Diferencial du',
+        desc: 'A derivada do polinômio nos dá:',
+        math: 'du = 2x \\, dx \\implies x \\, dx = \\frac{du}{2}'
+      },
+      {
+        title: 'Passo 3: Substituir e Resolver',
+        desc: 'Ao substituir, a integral resulta na regra do logaritmo natural:',
+        math: '\\int \\frac{1}{u} \\frac{du}{2} = \\frac{1}{2} \\ln|u| + C'
+      },
+      {
+        title: 'Passo 4: Retornar à variável original',
+        desc: 'Substituímos $u = x^2 + 1$ de volta. Como $x^2+1$ é sempre positivo, podemos remover os módulos:',
+        math: '\\frac{1}{2} \\ln(x^2 + 1) + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Identificação de u',
+        focusMath: '\\int \\frac{\\color{#8b5cf6}{x}}{\\color{#8b5cf6}{x^2 + 1}} \\, dx',
+        question: 'Qual é a melhor escolha para a substituição de variável nesta divisão?',
+        options: [
+          { text: '$u = x^2 + 1$', isCorrect: true, feedback: 'Excelente! A derivada do denominador ajudará a simplificar o numerador.' },
+          { text: '$u = x$', isCorrect: false, feedback: 'Trocar $x$ por $u$ apenas reescreve a integral sem simplificá-la.' }
+        ],
+        tip: 'Tente substituir o denominador por $u$.'
+      },
+      {
+        title: 'Integração de 1/u',
+        focusMath: '\\frac{1}{2} \\int \\color{#8b5cf6}{\\frac{1}{u}} \\, du = \\frac{1}{2}\\ln|u| + C',
+        question: 'Após a substituição, temos a integral de $\\frac{1}{u}$. Qual é a sua primitiva?',
+        options: [
+          { text: '$\\ln|u|$', isCorrect: true, feedback: 'Correto! A integral de $\\frac{1}{u}$ é o logaritmo natural de $|u|$.' },
+          { text: '$u^{-2}$', isCorrect: false, feedback: 'Cuidado, a regra da potência falha para $n = -1$. A resposta correta envolve logaritmos.' }
+        ],
+        tip: 'Lembre-se da integral fundamental de $\\frac{1}{x}$.'
+      }
+    ]
+  },
+  'integral de 2x * raiz(x^2 + 1) dx': {
+    query: 'integral de 2x * raiz(x^2 + 1) dx',
+    normalizedQuery: '2x * sqrt(x^2 + 1)',
+    latexFormula: '\\int 2x \\sqrt{x^2 + 1} \\, dx',
+    latexResult: '\\frac{2}{3}(x^2 + 1)^{3/2} + C',
+    rawResult: '(2/3) * (x^2 + 1)^(1.5) + C',
+    functionName: 'f(x) = 2x * sqrt(x^2 + 1)',
+    evaluate: (x) => (2 / 3) * Math.pow(Math.pow(x, 2) + 1, 1.5),
+    defaultLimits: { a: 0, b: 2 },
+    sliderLimits: { min: -3, max: 3, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Substituição U',
+        desc: 'A derivada da expressão dentro da raiz, $x^2 + 1$, é exatamente o fator $2x$ presente na integral. Definimos:',
+        math: 'u = x^2 + 1'
+      },
+      {
+        title: 'Passo 2: Calcular o Diferencial du',
+        desc: 'Derivando $u$ em relação a $x$:',
+        math: 'du = 2x \\, dx'
+      },
+      {
+        title: 'Passo 3: Substituir e Resolver',
+        desc: 'Substituímos os termos na integral, convertendo a raiz para expoente fracionário $u^{1/2}$:',
+        math: '\\int \\sqrt{u} \\, du = \\int u^{1/2} \\, du = \\frac{u^{3/2}}{3/2} + C = \\frac{2}{3}u^{3/2} + C'
+      },
+      {
+        title: 'Passo 4: Retornar para a Variável x',
+        desc: 'Desfazemos a substituição aplicando $u = x^2 + 1$:',
+        math: '\\frac{2}{3}(x^2 + 1)^{3/2} + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha de u',
+        focusMath: '\\int \\color{#8b5cf6}{2x} \\sqrt{\\color{#8b5cf6}{x^2 + 1}} \\, dx',
+        question: 'Qual expressão de substituição $u$ removerá a raiz quadrada mais facilmente?',
+        options: [
+          { text: '$u = x^2 + 1$', isCorrect: true, feedback: 'Correto! A derivada é exatamente o termo multiplicador $2x$ externo.' },
+          { text: '$u = \\sqrt{x^2 + 1}$', isCorrect: false, feedback: 'Embora possível, isso adicionará complexidade desnecessária ao calcular o diferencial.' }
+        ],
+        tip: 'Defina $u$ como a expressão contida sob o radicando da raiz.'
+      },
+      {
+        title: 'Integração de Potência',
+        focusMath: '\\int \\color{#8b5cf6}{u^{1/2}} \\, du = \\frac{2}{3}u^{3/2} + C',
+        question: 'Qual é o resultado da integração de $u^{1/2}$ usando a regra da potência?',
+        options: [
+          { text: '$\\frac{2}{3}u^{3/2}$', isCorrect: true, feedback: 'Perfeito! Somamos 1 ao expoente ($1/2 + 1 = 3/2$) e dividimos pelo novo expoente.' },
+          { text: '$\\frac{1}{2}u^{-1/2}$', isCorrect: false, feedback: 'Atenção, você aplicou a fórmula de derivação em vez de integração!' }
+        ],
+        tip: 'Adicione 1 ao expoente e divida pelo resultado.'
+      }
+    ]
+  },
+  'integral de cos(ln(x))/x dx': {
+    query: 'integral de cos(ln(x))/x dx',
+    normalizedQuery: 'cos(ln(x))/x',
+    latexFormula: '\\int \\frac{\\cos(\\ln(x))}{x} \\, dx',
+    latexResult: '\\sin(\\ln(x)) + C',
+    rawResult: 'sin(log(x)) + C',
+    functionName: 'f(x) = cos(ln(x))/x',
+    evaluate: (x) => x > 0 ? Math.sin(Math.log(x)) : 0,
+    defaultLimits: { a: 1, b: 4 },
+    sliderLimits: { min: 0.1, max: 6, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Substituição U',
+        desc: 'Temos a função composto $\\cos(\\ln(x))$ e o termo $\\frac{1}{x}$. Como a derivada de $\\ln(x)$ é $\\frac{1}{x}$, definimos:',
+        math: 'u = \\ln(x)'
+      },
+      {
+        title: 'Passo 2: Calcular o Diferencial du',
+        desc: 'Derivamos $u$ em relação a $x$:',
+        math: 'du = \\frac{1}{x} \\, dx'
+      },
+      {
+        title: 'Passo 3: Substituir e Integrar',
+        desc: 'Efetuamos a substituição na integral original:',
+        math: '\\int \\cos(u) \\, du = \\sin(u) + C'
+      },
+      {
+        title: 'Passo 4: Retornar à variável original x',
+        desc: 'Substituímos $u$ de volta por $\\ln(x)$:',
+        math: '\\sin(\\ln(x)) + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha de u',
+        focusMath: '\\int \\frac{\\cos(\\color{#8b5cf6}{\\ln(x)})}{\\color{#8b5cf6}{x}} \\, dx',
+        question: 'Qual substituição de variável facilitará a resolução de $\\cos(\\ln(x))$?',
+        options: [
+          { text: '$u = \\ln(x)$', isCorrect: true, feedback: 'Correto! A derivada de $\\ln(x)$ é exatamente $\\frac{1}{x}$.' },
+          { text: '$u = \\cos(\\ln(x))$', isCorrect: false, feedback: 'Não, isso complicará muito a diferenciação.' }
+        ],
+        tip: 'Escolha o argumento da função cosseno como $u$.'
+      },
+      {
+        title: 'Resultado Final',
+        focusMath: '\\sin(\\color{#8b5cf6}{u}) + C \\implies \\sin(\\color{#8b5cf6}{\\ln(x)}) + C',
+        question: 'Sabendo que a integral de $\\cos(u)$ é $\\sin(u) + C$, qual é o resultado final na variável $x$?',
+        options: [
+          { text: '$\\sin(\\ln(x)) + C$', isCorrect: true, feedback: 'Exatamente! Muito bem resolvido.' },
+          { text: '$-\\sin(\\ln(x)) + C$', isCorrect: false, feedback: 'Lembre-se: a integral do cosseno é seno positivo. A derivada do cosseno é que possui sinal negativo.' }
+        ],
+        tip: 'Substitua de volta $u$ pelo logaritmo natural.'
+      }
+    ]
+  },
+  'integral de x^2 * (x^3 + 5)^4 dx': {
+    query: 'integral de x^2 * (x^3 + 5)^4 dx',
+    normalizedQuery: 'x^2 * (x^3 + 5)^4',
+    latexFormula: '\\int x^2 (x^3 + 5)^4 \\, dx',
+    latexResult: '\\frac{(x^3 + 5)^5}{15} + C',
+    rawResult: '(x^3 + 5)^5/15 + C',
+    functionName: 'f(x) = x^2 * (x^3 + 5)^4',
+    evaluate: (x) => Math.pow(Math.pow(x, 3) + 5, 5) / 15,
+    defaultLimits: { a: 0, b: 1 },
+    sliderLimits: { min: -2, max: 2, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Substituição U',
+        desc: 'Temos o termo polinomial composto $(x^3+5)^4$ e $x^2$. Como a derivada de $x^3+5$ é proporcional a $x^2$, escolhemos:',
+        math: 'u = x^3 + 5'
+      },
+      {
+        title: 'Passo 2: Calcular o Diferencial du',
+        desc: 'Derivamos $u$ para obter $du$:',
+        math: 'du = 3x^2 \\, dx \\implies x^2 \\, dx = \\frac{du}{3}'
+      },
+      {
+        title: 'Passo 3: Substituir e Resolver na Variável u',
+        desc: 'Substituímos e resolvemos a integral de potência:',
+        math: '\\int u^4 \\frac{du}{3} = \\frac{1}{3} \\int u^4 \\, du = \\frac{1}{3} \\left(\\frac{u^5}{5}\\right) + C = \\frac{u^5}{15} + C'
+      },
+      {
+        title: 'Passo 4: Retornar à variável original',
+        desc: 'Substituímos $u = x^3 + 5$ de volta:',
+        math: '\\frac{(x^3 + 5)^5}{15} + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha da Substituição',
+        focusMath: '\\int \\color{#8b5cf6}{x^2} (\\color{#8b5cf6}{x^3 + 5})^4 \\, dx',
+        question: 'Qual expressão polinomial deve ser definida como $u$?',
+        options: [
+          { text: '$u = x^3 + 5$', isCorrect: true, feedback: 'Correto! A derivada gerará $3x^2$ que cancelará o termo multiplicador exterior.' },
+          { text: '$u = x^2$', isCorrect: false, feedback: 'Não ajudará a simplificar o termo de quarta potência.' }
+        ],
+        tip: 'Escolha a base da potência elevada à quarta.'
+      },
+      {
+        title: 'Simplificação e Coeficiente',
+        focusMath: '\\frac{1}{3} \\int \\color{#8b5cf6}{u^4} \\, du = \\frac{u^5}{15} + C',
+        question: 'Ao integrar $u^4$, qual divisor constante aparecerá devido ao diferencial?',
+        options: [
+          { text: '15', isCorrect: true, feedback: 'Perfeito! O fator $\\frac{1}{3}$ do diferencial multiplicado por $\\frac{1}{5}$ do expoente da integral gera o denominador 15.' },
+          { text: '5', isCorrect: false, feedback: 'Cuidado! Esqueceu de multiplicar o fator $\\frac{1}{3}$ vindo de $du = 3x^2 \\, dx$.' }
+        ],
+        tip: 'Multiplique o fator de potência pela constante de ajuste do diferencial.'
+      }
+    ]
+  },
+  'integral de sec(x)^2 * tan(x) dx': {
+    query: 'integral de sec(x)^2 * tan(x) dx',
+    normalizedQuery: 'sec(x)^2 * tan(x)',
+    latexFormula: '\\int \\sec^2(x) \\tan(x) \\, dx',
+    latexResult: '\\frac{\\tan^2(x)}{2} + C',
+    rawResult: 'tan(x)^2/2 + C',
+    functionName: 'f(x) = sec^2(x) * tg(x)',
+    evaluate: (x) => Math.pow(Math.tan(x), 2) / 2,
+    defaultLimits: { a: 0, b: Math.PI / 4 },
+    sliderLimits: { min: -1.2, max: 1.2, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Substituição U',
+        desc: 'Sabemos que a derivada de $\\tan(x)$ é $\\sec^2(x)$, que está multiplicando o termo da integral. Definimos:',
+        math: 'u = \\tan(x)'
+      },
+      {
+        title: 'Passo 2: Calcular o Diferencial du',
+        desc: 'Derivamos $u$ para encontrar $du$:',
+        math: 'du = \\sec^2(x) \\, dx'
+      },
+      {
+        title: 'Passo 3: Substituir e Resolver',
+        desc: 'Substituímos e aplicamos a regra da potência simples:',
+        math: '\\int u \\, du = \\frac{u^2}{2} + C'
+      },
+      {
+        title: 'Passo 4: Retornar para a Variável x',
+        desc: 'Substituímos de volta $u = \\tan(x)$:',
+        math: '\\frac{\\tan^2(x)}{2} + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Substituição Direta',
+        focusMath: '\\int \\color{#8b5cf6}{\\sec^2(x)} \\color{#8b5cf6}{\\tan(x)} \\, dx',
+        question: 'Qual função trigonométrica escolher como $u$ para aproveitar que sua derivada já está na integral?',
+        options: [
+          { text: '$u = \\tan(x)$', isCorrect: true, feedback: 'Correto! Como $du = \\sec^2(x) \\, dx$, a integral se simplifica imediatamente para $\\int u \\, du$.' },
+          { text: '$u = \\sec(x)$', isCorrect: false, feedback: 'Embora possível, a integral resultante seria diferente e exigiria outro passo.' }
+        ],
+        tip: 'Lembre-se de qual função trigonométrica possui como derivada a $\\sec^2(x)$.'
+      },
+      {
+        title: 'Resultado Final',
+        focusMath: '\\frac{\\color{#8b5cf6}{u}^2}{2} + C \\implies \\frac{\\color{#8b5cf6}{\\tan^2(x)}}{2} + C',
+        question: 'Com a integral calculada como $\\frac{u^2}{2} + C$, qual é a resposta final em termos de $x$?',
+        options: [
+          { text: '$\\frac{\\tan^2(x)}{2} + C$', isCorrect: true, feedback: 'Excelente! Resolução perfeita.' },
+          { text: '$\\frac{\\sec^2(x)}{2} + C$', isCorrect: false, feedback: 'Cuidado! A nossa substituição foi $u = \\tan(x)$.' }
+        ],
+        tip: 'Substitua o $u$ pelo termo $\\tan(x)$.'
+      }
+    ]
+  },
+  'integral de e^x / (e^x + 1) dx': {
+    query: 'integral de e^x / (e^x + 1) dx',
+    normalizedQuery: 'e^x / (e^x + 1)',
+    latexFormula: '\\int \\frac{e^x}{e^x + 1} \\, dx',
+    latexResult: '\\ln(e^x + 1) + C',
+    rawResult: 'log(exp(x) + 1) + C',
+    functionName: 'f(x) = e^x / (e^x + 1)',
+    evaluate: (x) => Math.log(Math.exp(x) + 1),
+    defaultLimits: { a: 0, b: 2 },
+    sliderLimits: { min: -3, max: 3, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Substituição U',
+        desc: 'Vemos que a derivada do denominador $e^x + 1$ é exatamente o numerador $e^x$. Definimos:',
+        math: 'u = e^x + 1'
+      },
+      {
+        title: 'Passo 2: Calcular o Diferencial du',
+        desc: 'Derivamos $u$ para obter $du$:',
+        math: 'du = e^x \\, dx'
+      },
+      {
+        title: 'Passo 3: Substituir e Resolver',
+        desc: 'Ao substituir na integral, ela vira uma integral logarítmica imediata:',
+        math: '\\int \\frac{1}{u} \\, du = \\ln|u| + C'
+      },
+      {
+        title: 'Passo 4: Retornar para a Variável x',
+        desc: 'Como $e^x + 1$ é sempre positivo, o valor absoluto pode ser descartado na resposta final:',
+        math: '\\ln(e^x + 1) + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha de u',
+        focusMath: '\\int \\frac{\\color{#8b5cf6}{e^x}}{\\color{#8b5cf6}{e^x + 1}} \\, dx',
+        question: 'Qual escolha de substituição é a mais adequada para integrar esta fração exponencial?',
+        options: [
+          { text: '$u = e^x + 1$', isCorrect: true, feedback: 'Correto! A derivada do denominador é exatamente o numerador.' },
+          { text: '$u = e^x$', isCorrect: false, feedback: 'Substituir apenas a exponencial não removerá o "+ 1" do denominador.' }
+        ],
+        tip: 'Substitua todo o denominador por $u$.'
+      },
+      {
+        title: 'Resultado Final',
+        focusMath: '\\ln|\\color{#8b5cf6}{u}| + C \\implies \\ln(\\color{#8b5cf6}{e^x + 1}) + C',
+        question: 'Integrando $\\frac{1}{u}$ para obter $\\ln|u| + C$, qual é a resposta final em termos de $x$?',
+        options: [
+          { text: '$\\ln(e^x + 1) + C$', isCorrect: true, feedback: 'Perfeito! Excelente.' },
+          { text: '$e^x + C$', isCorrect: false, feedback: 'Não, a integral de $\\frac{1}{u}$ envolve o logaritmo natural.' }
+        ],
+        tip: 'Troque $u$ pelo termo do denominador $e^x + 1$.'
+      }
+    ]
+  },
+  'integral de x * e^x dx': {
+    query: 'integral de x * e^x dx',
+    normalizedQuery: 'x * e^x',
+    latexFormula: '\\int x {e}^x \\, dx',
+    latexResult: 'x {e}^x - {e}^x + C',
+    rawResult: 'x * exp(x) - exp(x) + C',
+    functionName: 'f(x) = x * e^x',
+    evaluate: (x) => (x - 1) * Math.exp(x),
+    defaultLimits: { a: 0, b: 2 },
+    sliderLimits: { min: -2, max: 2, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Técnica de Integração por Partes',
+        desc: 'Temos o produto de um polinômio $x$ e uma exponencial $e^x$. Usamos a fórmula de partes:',
+        math: '\\int u \\, dv = uv - \\int v \\, du'
+      },
+      {
+        title: 'Passo 2: Escolher u e dv',
+        desc: 'Seguindo a regra de prioridades LIATE, escolhemos o polinômio para derivar:',
+        math: 'u = x, \\quad dv = e^x \\, dx'
+      },
+      {
+        title: 'Passo 3: Achar du e v',
+        desc: 'Derivamos $u$ e integramos $dv$:',
+        math: 'du = dx, \\quad v = e^x'
+      },
+      {
+        title: 'Passo 4: Aplicar a Fórmula e Resolver',
+        desc: 'Substituímos os valores encontrados na fórmula de integração por partes:',
+        math: '\\int x e^x \\, dx = x e^x - \\int e^x \\, dx = x e^x - e^x + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha de u e dv',
+        focusMath: '\\int \\color{#8b5cf6}{x} \\color{#8b5cf6}{e^x} \\, dx',
+        question: 'Temos o produto de uma função algébrica $x$ e uma exponencial $e^x$. Como devemos definir $u$ e $dv$?',
+        options: [
+          { text: '$u = x$ e $dv = e^x \\, dx$', isCorrect: true, feedback: 'Correto! O termo algébrico $x$ simplifica ao ser derivado ($du=dx$).' },
+          { text: '$u = e^x$ e $dv = x \\, dx$', isCorrect: false, feedback: 'Não, isso aumentaria o grau de $x$ ao integrar $dv$, complicando a integral.' }
+        ],
+        tip: 'Use a regra LIATE: funções algébricas (A) têm prioridade sobre exponenciais (E) para escolher $u$.'
+      },
+      {
+        title: 'Cálculo da Primitiva',
+        focusMath: '\\color{#8b5cf6}{x e^x} - \\int \\color{#8b5cf6}{e^x} \\, dx',
+        question: 'Aplicando a fórmula $uv - \\int v \\, du$, qual é a integral restante a ser resolvida?',
+        options: [
+          { text: '$\\int e^x \\, dx$', isCorrect: true, feedback: 'Exatamente! E a integral de $e^x$ é ela mesma.' },
+          { text: '$\\int x e^x \\, dx$', isCorrect: false, feedback: 'Não, essa é a integral original de partida.' }
+        ],
+        tip: 'Multiplique $v = e^x$ por $du = dx$ para montar a integral restante.'
+      }
+    ]
+  },
+  'integral de x^2 * ln(x) dx': {
+    query: 'integral de x^2 * ln(x) dx',
+    normalizedQuery: 'x^2 * ln(x)',
+    latexFormula: '\\int x^2 \\ln(x) \\, dx',
+    latexResult: '\\frac{x^3}{3}\\ln(x) - \\frac{x^3}{9} + C',
+    rawResult: '(x^3/3)*log(x) - x^3/9 + C',
+    functionName: 'f(x) = x^2 * ln(x)',
+    evaluate: (x) => x > 0 ? (Math.pow(x, 3) / 3) * Math.log(x) - Math.pow(x, 3) / 9 : 0,
+    defaultLimits: { a: 1, b: 2 },
+    sliderLimits: { min: 0.1, max: 4, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Técnica de Integração por Partes',
+        desc: 'Temos o produto de um logaritmo e uma potência. Usamos a fórmula:',
+        math: '\\int u \\, dv = uv - \\int v \\, du'
+      },
+      {
+        title: 'Passo 2: Escolher u e dv',
+        desc: 'De acordo com a regra LIATE, o logaritmo tem prioridade máxima para a escolha de $u$:',
+        math: 'u = \\ln(x), \\quad dv = x^2 \\, dx'
+      },
+      {
+        title: 'Passo 3: Achar du e v',
+        desc: 'Derivamos $u$ e integramos $dv$:',
+        math: 'du = \\frac{1}{x} \\, dx, \\quad v = \\frac{x^3}{3}'
+      },
+      {
+        title: 'Passo 4: Aplicar a Fórmula e Simplificar',
+        desc: 'Substituímos os termos e simplificamos o integrando da integral restante:',
+        math: '\\frac{x^3}{3}\\ln(x) - \\int \\frac{x^3}{3} \\cdot \\frac{1}{x} \\, dx = \\frac{x^3}{3}\\ln(x) - \\frac{1}{3}\\int x^2 \\, dx'
+      },
+      {
+        title: 'Passo 5: Resolver a Integral Final',
+        desc: 'Integramos $x^2$ e adicionamos a constante:',
+        math: '\\frac{x^3}{3}\\ln(x) - \\frac{x^3}{9} + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha de u',
+        focusMath: '\\int \\color{#8b5cf6}{x^2} \\color{#8b5cf6}{\\ln(x)} \\, dx',
+        question: 'Segundo as prioridades do método de partes (LIATE), quem deve ser escolhido como $u$?',
+        options: [
+          { text: '$u = \\ln(x)$', isCorrect: true, feedback: 'Perfeito! Não sabemos integrar $\\ln(x)$ diretamente, mas sabemos derivar.' },
+          { text: '$u = x^2$', isCorrect: false, feedback: 'Não, pois o diferencial de $dv = \\ln(x)$ seria difícil de computar.' }
+        ],
+        tip: 'Lembre-se que o logaritmo (L) sempre vem antes da álgebra (A) para definir $u$.'
+      },
+      {
+        title: 'Integral Restante',
+        focusMath: '\\frac{x^3}{3}\\ln(x) - \\int \\color{#8b5cf6}{\\frac{x^3}{3} \\cdot \\frac{1}{x}} \\, dx',
+        question: 'Simplificando o termo dentro da integral restante, qual expressão devemos integrar?',
+        options: [
+          { text: '$\\frac{1}{3} x^2$', isCorrect: true, feedback: 'Exatamente! $\\frac{x^3}{x} = x^2$.' },
+          { text: '$x^3$', isCorrect: false, feedback: 'Atenção ao termo $\\frac{1}{x}$ e ao denominador constante 3.' }
+        ],
+        tip: 'Cancele uma potência de $x$ do numerador com a do denominador.'
+      }
+    ]
+  },
+  'integral de x * cos(x) dx': {
+    query: 'integral de x * cos(x) dx',
+    normalizedQuery: 'x * cos(x)',
+    latexFormula: '\\int x \\cos(x) \\, dx',
+    latexResult: 'x \\sin(x) + \\cos(x) + C',
+    rawResult: 'x * sin(x) + cos(x) + C',
+    functionName: 'f(x) = x * cos(x)',
+    evaluate: (x) => x * Math.sin(x) + Math.cos(x),
+    defaultLimits: { a: 0, b: Math.PI },
+    sliderLimits: { min: -Math.PI, max: Math.PI, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Técnica de Integração por Partes',
+        desc: 'Temos um polinômio multiplicado por uma função trigonométrica. Usamos partes:',
+        math: 'u = x, \\quad dv = \\cos(x) \\, dx'
+      },
+      {
+        title: 'Passo 2: Calcular du e v',
+        desc: 'Diferenciamos $u$ e integramos $dv$:',
+        math: 'du = dx, \\quad v = \\sin(x)'
+      },
+      {
+        title: 'Passo 3: Aplicar a Fórmula',
+        desc: 'Montamos a resposta conforme $uv - \\int v \\, du$:',
+        math: 'x \\sin(x) - \\int \\sin(x) \\, dx'
+      },
+      {
+        title: 'Passo 4: Resolver a Integral Final',
+        desc: 'Como a integral do seno é menos cosseno, temos:',
+        math: 'x \\sin(x) - (-\\cos(x)) + C = x \\sin(x) + \\cos(x) + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha de Variáveis',
+        focusMath: '\\int \\color{#8b5cf6}{x} \\color{#8b5cf6}{\\cos(x)} \\, dx',
+        question: 'Como escolher as partes para derivar e integrar neste produto?',
+        options: [
+          { text: '$u = x$ e $dv = \\cos(x) \\, dx$', isCorrect: true, feedback: 'Correto! A derivada de $x$ é 1, simplificando a integral restante.' },
+          { text: '$u = \\cos(x)$ e $dv = x \\, dx$', isCorrect: false, feedback: 'Não, integrar $x$ aumentaria a potência, dificultando a resolução.' }
+        ],
+        tip: 'Escolha para $u$ a função algébrica.'
+      },
+      {
+        title: 'Sinal na Integral do Seno',
+        focusMath: 'x \\sin(x) - \\color{#8b5cf6}{\\int \\sin(x) \\, dx}',
+        question: 'Sabendo que a integral de $\\sin(x)$ é $-\\cos(x)$, como fica o sinal do termo final?',
+        options: [
+          { text: 'POSITIVO, pois menos com menos dá mais: $+\\cos(x)$', isCorrect: true, feedback: 'Perfeito! O sinal negativo da fórmula e o do resultado da integral se cancelam.' },
+          { text: 'NEGATIVO, permanecendo $-\\cos(x)$', isCorrect: false, feedback: 'Atenção aos dois sinais de menos concorrentes!' }
+        ],
+        tip: 'Lembre-se: $-\\int \\sin(x) \\, dx = -(-\\cos(x))$.'
+      }
+    ]
+  },
+  'integral de x * sen(x) dx': {
+    query: 'integral de x * sen(x) dx',
+    normalizedQuery: 'x * sin(x)',
+    latexFormula: '\\int x \\sin(x) \\, dx',
+    latexResult: '-x \\cos(x) + \\sin(x) + C',
+    rawResult: '-x * cos(x) + sin(x) + C',
+    functionName: 'f(x) = x * sen(x)',
+    evaluate: (x) => -x * Math.cos(x) + Math.sin(x),
+    defaultLimits: { a: 0, b: Math.PI },
+    sliderLimits: { min: -Math.PI, max: Math.PI, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Técnica de Integração por Partes',
+        desc: 'Temos um termo polinomial $x$ e um trigonométrico $\\sin(x)$. Definimos:',
+        math: 'u = x, \\quad dv = \\sin(x) \\, dx'
+      },
+      {
+        title: 'Passo 2: Calcular du e v',
+        desc: 'Derivamos $u$ e integramos $dv$:',
+        math: 'du = dx, \\quad v = -\\cos(x)'
+      },
+      {
+        title: 'Passo 3: Aplicar a Fórmula',
+        desc: 'Aplicamos a regra de partes $uv - \\int v \\, du$:',
+        math: 'x(-\\cos(x)) - \\int (-\\cos(x)) \\, dx = -x \\cos(x) + \\int \\cos(x) \\, dx'
+      },
+      {
+        title: 'Passo 4: Resolver a Integral Restante',
+        desc: 'Integramos o cosseno e somamos a constante C:',
+        math: '-x \\cos(x) + \\sin(x) + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Achar a Primitiva v',
+        focusMath: 'dv = \\sin(x) \\, dx \\implies v = \\color{#8b5cf6}{-\\cos(x)}',
+        question: 'Para a escolha $dv = \\sin(x) \\, dx$, qual é a função $v$ correspondente?',
+        options: [
+          { text: '$v = -\\cos(x)$', isCorrect: true, feedback: 'Correto! A integral do seno é menos cosseno.' },
+          { text: '$v = \\cos(x)$', isCorrect: false, feedback: 'Cuidado! A derivada do cosseno é que possui sinal negativo.' }
+        ],
+        tip: 'Pense in qual função derivada resulta em $\\sin(x)$ positivo.'
+      },
+      {
+        title: 'Resultado Final',
+        focusMath: '-x \\cos(x) + \\color{#8b5cf6}{\\sin(x)} + C',
+        question: 'Após resolver a integral restante de $\\cos(x)$, qual é o resultado final da nossa expressão?',
+        options: [
+          { text: '$-x \\cos(x) + \\sin(x) + C$', isCorrect: true, feedback: 'Excelente! Parabéns pela resolução da integral.' },
+          { text: '$-x \\cos(x) - \\sin(x) + C$', isCorrect: false, feedback: 'Atenção, a integral de $\\cos(x)$ é seno positivo, não negativo.' }
+        ],
+        tip: 'Qual é a integral direta de $\\cos(x)$?'
+      }
+    ]
+  },
+  'integral de ln(x)^2 dx': {
+    query: 'integral de ln(x)^2 dx',
+    normalizedQuery: 'ln(x)^2',
+    latexFormula: '\\int {\\ln(x)}^2 \\, dx',
+    latexResult: 'x \\ln^2(x) - 2x \\ln(x) + 2x + C',
+    rawResult: 'x * log(x)^2 - 2 * x * log(x) + 2 * x + C',
+    functionName: 'f(x) = ln^2(x)',
+    evaluate: (x) => x > 0 ? x * Math.pow(Math.log(x), 2) - 2 * x * Math.log(x) + 2 * x : 0,
+    defaultLimits: { a: 1, b: 3 },
+    sliderLimits: { min: 0.1, max: 5, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Aplicar Integração por Partes pela primeira vez',
+        desc: 'Como temos apenas $\\ln^2(x)$, definimos:',
+        math: 'u = \\ln^2(x), \\quad dv = dx'
+      },
+      {
+        title: 'Passo 2: Calcular du e v',
+        desc: 'Aplicamos a regra da cadeia para a derivada de $u$:',
+        math: 'du = 2\\ln(x) \\cdot \\frac{1}{x} \\, dx = \\frac{2\\ln(x)}{x} \\, dx, \\quad v = x'
+      },
+      {
+        title: 'Passo 3: Montar a Primeira Equação de Partes',
+        desc: 'Substituímos na fórmula:',
+        math: 'x \\ln^2(x) - \\int x \\cdot \\frac{2\\ln(x)}{x} \\, dx = x \\ln^2(x) - 2 \\int \\ln(x) \\, dx'
+      },
+      {
+        title: 'Passo 4: Integrar por Partes a expressão restante',
+        desc: 'Para resolver a integral de $\\ln(x)$, aplicamos partes novamente com $u_{2} = \\ln(x)$ e $dv_{2} = dx$, o que gera:',
+        math: '\\int \\ln(x) \\, dx = x \\ln(x) - x'
+      },
+      {
+        title: 'Passo 5: Juntar as duas partes',
+        desc: 'Substituímos o resultado da segunda integral na primeira equação e somamos C:',
+        math: 'x \\ln^2(x) - 2(x \\ln(x) - x) + C = x \\ln^2(x) - 2x \\ln(x) + 2x + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Primeira Derivada',
+        focusMath: 'u = \\ln^2(x) \\implies du = \\color{#8b5cf6}{\\frac{2\\ln(x)}{x} \\, dx}',
+        question: 'Qual é o diferencial $du$ de $u = \\ln^2(x)$ utilizando a Regra da Cadeia?',
+        options: [
+          { text: '$du = \\frac{2\\ln(x)}{x} \\, dx$', isCorrect: true, feedback: 'Correto! Derivamos a potência externa e depois a função interna $\\ln(x)$.' },
+          { text: '$du = 2\\ln(x) \\, dx$', isCorrect: false, feedback: 'Quase! Você esqueceu de derivar a função de dentro, $\\ln(x)$.' }
+        ],
+        tip: 'Aplique a regra da cadeia: derivar a função externa (potência de 2) e multiplicar pela derivada do logaritmo natural.'
+      },
+      {
+        title: 'Aplicação Consecutiva',
+        focusMath: 'x \\ln^2(x) - 2 \\color{#8b5cf6}{\\int \\ln(x) \\, dx}',
+        question: 'A integral restante é $\\int \\ln(x) \\, dx$. Como devemos proceder?',
+        options: [
+          { text: 'Aplicar a técnica de integração por partes novamente', isCorrect: true, feedback: 'Perfeito! É comum precisar aplicar partes duas ou mais vezes em integrais com potências logarítmicas.' },
+          { text: 'Usar substituição simples com $u=x$', isCorrect: false, feedback: 'Não, isso apenas trocaria as letras sem resolver.' }
+        ],
+        tip: 'Pense em qual método usamos para integrar o próprio $\\ln(x)$ anteriormente.'
+      }
+    ]
+  },
+  'integral de e^x * cos(x) dx': {
+    query: 'integral de e^x * cos(x) dx',
+    normalizedQuery: 'e^x * cos(x)',
+    latexFormula: '\\int {e}^x \\cos(x) \\, dx',
+    latexResult: '\\frac{e^x(\\cos(x) + \\sin(x))}{2} + C',
+    rawResult: '(exp(x) * (cos(x) + sin(x)))/2 + C',
+    functionName: 'f(x) = e^x * cos(x)',
+    evaluate: (x) => (Math.exp(x) * (Math.cos(x) + Math.sin(x))) / 2,
+    defaultLimits: { a: 0, b: Math.PI / 2 },
+    sliderLimits: { min: -2, max: 2, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Integral Cíclica de Partes',
+        desc: 'Essa é uma integral cíclica clássica. Aplicamos partes definindo:',
+        math: 'u = \\cos(x), \\quad dv = e^x \\, dx \\implies du = -\\sin(x) \\, dx, \\quad v = e^x'
+      },
+      {
+        title: 'Passo 2: Aplicar a primeira fórmula de partes',
+        desc: 'Temos:',
+        math: '\\int e^x \\cos(x) \\, dx = e^x \\cos(x) + \\int e^x \\sin(x) \\, dx'
+      },
+      {
+        title: 'Passo 3: Aplicar partes na nova integral',
+        desc: 'Para $\\int e^x \\sin(x) \\, dx$, definimos de forma análoga:',
+        math: 'u_2 = \\sin(x), \\quad dv_2 = e^x \\, dx \\implies du_2 = \\cos(x) \\, dx, \\quad v_2 = e^x'
+      },
+      {
+        title: 'Passo 4: Resolver e Montar a Equação Cíclica',
+        desc: 'Substituindo a segunda integral na primeira:',
+        math: '\\int e^x \\cos(x) \\, dx = e^x \\cos(x) + e^x \\sin(x) - \\int e^x \\cos(x) \\, dx'
+      },
+      {
+        title: 'Passo 5: Agrupar as Integrais e Isolar a Resposta',
+        desc: 'Note que a integral original reapareceu no lado direito. Passamos somando para o lado esquerdo:',
+        math: '2 \\int e^x \\cos(x) \\, dx = e^x(\\cos(x) + \\sin(x)) \\implies \\int e^x \\cos(x) \\, dx = \\frac{e^x(\\cos(x) + \\sin(x))}{2} + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Integral Cíclica',
+        focusMath: '\\int e^x \\cos(x) \\, dx = e^x \\cos(x) + e^x \\sin(x) - \\color{#8b5cf6}{\\int e^x \\cos(x) \\, dx}',
+        question: 'Notou que após duas integrações por partes a integral inicial reapareceu? O que devemos fazer agora?',
+        options: [
+          { text: 'Passar a integral que está subtraindo para o lado esquerdo e isolá-la dividindo por 2', isCorrect: true, feedback: 'Brilhante! Esse é o truque de integrais cíclicas para isolar e obter o resultado final sem entrar em loop.' },
+          { text: 'Continuar aplicando partes indefinidamente', isCorrect: false, feedback: 'Não, isso geraria um loop infinito sem fim de integrações.' }
+        ],
+        tip: 'Trate a integral desconhecida como uma variável algébrica "I" em uma equação linear.'
+      }
+    ]
+  },
+  'integral de e^x * sen(x) dx': {
+    query: 'integral de e^x * sen(x) dx',
+    normalizedQuery: 'e^x * sin(x)',
+    latexFormula: '\\int {e}^x \\sin(x) \\, dx',
+    latexResult: '\\frac{e^x(\\sin(x) - \\cos(x))}{2} + C',
+    rawResult: '(exp(x) * (sin(x) - cos(x)))/2 + C',
+    functionName: 'f(x) = e^x * sen(x)',
+    evaluate: (x) => (Math.exp(x) * (Math.sin(x) - Math.cos(x))) / 2,
+    defaultLimits: { a: 0, b: Math.PI / 2 },
+    sliderLimits: { min: -2, max: 2, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Identificar a Integral Cíclica',
+        desc: 'Aplicamos partes definindo a exponencial e a trigonométrica:',
+        math: 'u = \\sin(x), \\quad dv = e^x \\, dx \\implies du = \\cos(x) \\, dx, \\quad v = e^x'
+      },
+      {
+        title: 'Passo 2: Aplicar a primeira fórmula de partes',
+        desc: 'Temos:',
+        math: '\\int e^x \\sin(x) \\, dx = e^x \\sin(x) - \\int e^x \\cos(x) \\, dx'
+      },
+      {
+        title: 'Passo 3: Aplicar partes na integral restante',
+        desc: 'Para $\\int e^x \\cos(x) \\, dx$, usamos de forma análoga:',
+        math: 'u_2 = \\cos(x), \\quad dv_2 = e^x \\, dx \\implies du_2 = -\\sin(x) \\, dx, \\quad v_2 = e^x'
+      },
+      {
+        title: 'Passo 4: Reunir na equação e isolar a integral',
+        desc: 'Substituímos o resultado da segunda integração por partes:',
+        math: '\\int e^x \\sin(x) \\, dx = e^x \\sin(x) - \\left(e^x \\cos(x) - \\int e^x \\sin(x) \\, dx\\right) = e^x \\sin(x) - e^x \\cos(x) - \\int e^x \\sin(x) \\, dx'
+      },
+      {
+        title: 'Passo 5: Isolar o termo da integral',
+        desc: 'Movemos o termo subtraído para o lado esquerdo e dividimos por 2:',
+        math: '2 \\int e^x \\sin(x) \\, dx = e^x(\\sin(x) - \\cos(x)) \\implies \\int e^x \\sin(x) \\, dx = \\frac{e^x(\\sin(x) - \\cos(x))}{2} + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Equação de Integrais',
+        focusMath: '2 \\int e^x \\sin(x) \\, dx = \\color{#8b5cf6}{e^x(\\sin(x) - \\cos(x))}',
+        question: 'Qual é o divisor final do termo da direita para obtermos a integral unitária isolada?',
+        options: [
+          { text: '2', isCorrect: true, feedback: 'Exatamente! Dividimos ambos os lados por 2.' },
+          { text: '1', isCorrect: false, feedback: 'Atenção, temos duas integrais somadas no lado esquerdo.' }
+        ],
+        tip: 'Olhe para o coeficiente que acompanha a integral no lado esquerdo.'
+      }
+    ]
+  },
+  'integral de arctan(x) dx': {
+    query: 'integral de arctan(x) dx',
+    normalizedQuery: 'arctan(x)',
+    latexFormula: '\\int \\tan^{-1}(x) \\, dx',
+    latexResult: 'x \\tan^{-1}(x) - \\frac{1}{2}\\ln(x^2 + 1) + C',
+    rawResult: 'x * atan(x) - 0.5 * log(x^2 + 1) + C',
+    functionName: 'f(x) = arctan(x)',
+    evaluate: (x) => x * Math.atan(x) - 0.5 * Math.log(Math.pow(x, 2) + 1),
+    defaultLimits: { a: 0, b: 1 },
+    sliderLimits: { min: -4, max: 4, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Usar a técnica de Integração por Partes',
+        desc: 'Reescrevemos a função multiplicada por 1 para aplicar a fórmula de partes:',
+        math: 'u = \\arctan(x), \\quad dv = dx'
+      },
+      {
+        title: 'Passo 2: Achar du e v',
+        desc: 'A derivada do arco-tangente e a integral de 1 nos dão:',
+        math: 'du = \\frac{1}{x^2+1} \\, dx, \\quad v = x'
+      },
+      {
+        title: 'Passo 3: Aplicar a Fórmula',
+        desc: 'Temos:',
+        math: 'x \\arctan(x) - \\int \\frac{x}{x^2+1} \\, dx'
+      },
+      {
+        title: 'Passo 4: Resolver a integral restante',
+        desc: 'A integral restante é resolvida por substituição simples, resultando em:',
+        math: 'x \\arctan(x) - \\frac{1}{2}\\ln(x^2+1) + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Partes para Inversas',
+        focusMath: '\\int \\color{#8b5cf6}{\\arctan(x)} \\, dx',
+        question: 'Como podemos aplicar o método de partes para a função trigonométrica inversa?',
+        options: [
+          { text: '$u = \\arctan(x)$ e $dv = dx$', isCorrect: true, feedback: 'Perfeito! Com isso transformamos o arco-tangente em uma função racional simples.' },
+          { text: '$u = 1$ e $dv = \\arctan(x) \\, dx$', isCorrect: false, feedback: 'Não, pois o propósito é sumir com o arco-tangente, não integrá-lo diretamente.' }
+        ],
+        tip: 'Escolha a função inversa (I) trigonométrica como $u$.'
+      },
+      {
+        title: 'Integral Restante',
+        focusMath: 'x \\arctan(x) - \\color{#8b5cf6}{\\int \\frac{x}{x^2 + 1} \\, dx}',
+        question: 'Qual método usaremos para resolver a integral restante?',
+        options: [
+          { text: 'Substituição simples com $u = x^2 + 1$', isCorrect: true, feedback: 'Correto! A derivada de $x^2+1$ é $2x$, eliminando o numerador $x$.' },
+          { text: 'Frações parciais complexas', isCorrect: false, feedback: 'Não é necessário, substituição resolve de forma imediata.' }
+        ],
+        tip: 'Observe que o numerador é proporcional à derivada do denominador.'
+      }
+    ]
+  },
+  'integral de arcsen(x) dx': {
+    query: 'integral de arcsen(x) dx',
+    normalizedQuery: 'arcsin(x)',
+    latexFormula: '\\int \\sin^{-1}(x) \\, dx',
+    latexResult: 'x \\sin^{-1}(x) + \\sqrt{1 - x^2} + C',
+    rawResult: 'x * asin(x) + sqrt(1 - x^2) + C',
+    functionName: 'f(x) = arcsen(x)',
+    evaluate: (x) => Math.abs(x) <= 1 ? x * Math.asin(x) + Math.sqrt(1 - Math.pow(x, 2)) : 0,
+    defaultLimits: { a: 0, b: 0.5 },
+    sliderLimits: { min: -1, max: 1, step: 0.05 },
+    steps: [
+      {
+        title: 'Passo 1: Aplicar a Técnica de Integração por Partes',
+        desc: 'Definimos a trigonométrica inversa como u:',
+        math: 'u = \\arcsin(x), \\quad dv = dx'
+      },
+      {
+        title: 'Passo 2: Achar du e v',
+        desc: 'Derivamos e integramos:',
+        math: 'du = \\frac{1}{\\sqrt{1-x^2}} \\, dx, \\quad v = x'
+      },
+      {
+        title: 'Passo 3: Aplicar a fórmula de partes',
+        desc: 'Substituindo os valores:',
+        math: 'x \\arcsin(x) - \\int \\frac{x}{\\sqrt{1-x^2}} \\, dx'
+      },
+      {
+        title: 'Passo 4: Resolver a integral restante',
+        desc: 'Usamos substituição simples $t = 1-x^2$ para a raiz do denominador, obtendo:',
+        math: 'x \\arcsin(x) - (-\\sqrt{1-x^2}) + C = x \\arcsin(x) + \\sqrt{1-x^2} + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha de u',
+        focusMath: '\\int \\color{#8b5cf6}{\\arcsin(x)} \\, dx',
+        question: 'Qual é o melhor termo a ser definido como $u$ na técnica de partes?',
+        options: [
+          { text: '$u = \\arcsin(x)$', isCorrect: true, feedback: 'Correto! Pois sua derivada é algébrica simples e conhecida.' },
+          { text: '$u = 1$', isCorrect: false, feedback: 'Não, isso tornaria a escolha inútil.' }
+        ],
+        tip: 'Priorize as trigonométricas inversas (I) na LIATE.'
+      },
+      {
+        title: 'Diferencial du',
+        focusMath: 'u = \\arcsin(x) \\implies du = \\color{#8b5cf6}{\\frac{1}{\\sqrt{1 - x^2}} \\, dx}',
+        question: 'Qual é a derivada de $\\arcsin(x)$?',
+        options: [
+          { text: '$\\frac{1}{\\sqrt{1 - x^2}}$', isCorrect: true, feedback: 'Exatamente! Essa é a derivada clássica.' },
+          { text: '$\\frac{1}{x^2 + 1}$', isCorrect: false, feedback: 'Não, essa é a derivada do arco-tangente.' }
+        ],
+        tip: 'Lembre-se da raiz com sinal negativo no denominador para o seno inverso.'
+      }
+    ]
+  },
+  'integral de 1 / (x^2 - 1) dx': {
+    query: 'integral de 1 / (x^2 - 1) dx',
+    normalizedQuery: '1 / (x^2 - 1)',
+    latexFormula: '\\int \\frac{1}{x^2 - 1} \\, dx',
+    latexResult: '\\frac{1}{2}\\ln|x - 1| - \\frac{1}{2}\\ln|x + 1| + C',
+    rawResult: '0.5 * log(abs(x - 1)) - 0.5 * log(abs(x + 1)) + C',
+    functionName: 'f(x) = 1 / (x^2 - 1)',
+    evaluate: (x) => Math.abs(x) !== 1 ? 0.5 * Math.log(Math.abs(x - 1)) - 0.5 * Math.log(Math.abs(x + 1)) : 0,
+    defaultLimits: { a: 2, b: 4 },
+    sliderLimits: { min: -5, max: 5, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Fatorar o Denominador',
+        desc: 'Reconhecemos o produto notável da diferença de dois quadrados no denominador:',
+        math: 'x^2 - 1 = (x - 1)(x + 1)'
+      },
+      {
+        title: 'Passo 2: Decomposição em Frações Parciais',
+        desc: 'Escrevemos a fração racional como soma de termos mais simples:',
+        math: '\\frac{1}{(x-1)(x+1)} = \\frac{A}{x-1} + \\frac{B}{x+1}'
+      },
+      {
+        title: 'Passo 3: Achar as Constantes A e B',
+        desc: 'Multiplicamos os termos para obter a igualdade do numerador: $1 = A(x+1) + B(x-1)$. Para $x = 1 \\implies A = 1/2$. Para $x = -1 \\implies B = -1/2$. Assim, a integral fica:',
+        math: '\\int \\left(\\frac{1/2}{x-1} - \\frac{1/2}{x+1}\\right) \\, dx'
+      },
+      {
+        title: 'Passo 4: Integrar os Termos Simples',
+        desc: 'Calculamos a integral de cada parte obtendo termos logarítmicos:',
+        math: '\\frac{1}{2}\\ln|x - 1| - \\frac{1}{2}\\ln|x + 1| + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Fatoração',
+        focusMath: '\\frac{1}{\\color{#8b5cf6}{x^2 - 1}} \\implies \\frac{1}{\\color{#8b5cf6}{(x - 1)(x + 1)}}',
+        question: 'Qual é a fatoração correta do denominador $x^2 - 1$?',
+        options: [
+          { text: '$(x - 1)(x + 1)$', isCorrect: true, feedback: 'Correto! Essa é a diferença clássica de quadrados.' },
+          { text: '$(x - 1)^2$', isCorrect: false, feedback: 'Não, isso geraria $x^2 - 2x + 1$.' }
+        ],
+        tip: 'Pense nas raízes reais do polinômio $x^2 - 1 = 0$.'
+      },
+      {
+        title: 'Decomposição em Parciais',
+        focusMath: '1 = \\color{#8b5cf6}{A(x + 1) + B(x - 1)}',
+        question: 'Para encontrar $A$, qual valor de $x$ zera o termo da constante $B$?',
+        options: [
+          { text: '$x = 1$', isCorrect: true, feedback: 'Perfeito! Se $x=1$, o termo $B(1-1)$ zera, restando $1 = 2A \\implies A = 1/2$.' },
+          { text: '$x = -1$', isCorrect: false, feedback: 'Não, $x=-1$ zera o termo de $A$, não de $B$.' }
+        ],
+        tip: 'Observe qual número no parênteses $(x-1)$ anula a constante.'
+      }
+    ]
+  },
+  'integral de 1 / (x^2 - 3x + 2) dx': {
+    query: 'integral de 1 / (x^2 - 3x + 2) dx',
+    normalizedQuery: '1 / (x^2 - 3x + 2)',
+    latexFormula: '\\int \\frac{1}{x^2 - 3x + 2} \\, dx',
+    latexResult: '\\ln|x - 2| - \\ln|x - 1| + C',
+    rawResult: 'log(abs(x - 2)) - log(abs(x - 1)) + C',
+    functionName: 'f(x) = 1 / (x^2 - 3x + 2)',
+    evaluate: (x) => (x !== 1 && x !== 2) ? Math.log(Math.abs(x - 2)) - Math.log(Math.abs(x - 1)) : 0,
+    defaultLimits: { a: 3, b: 5 },
+    sliderLimits: { min: -1, max: 4, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Fatorar o Denominador',
+        desc: 'Fatoramos o polinômio quadrático $x^2 - 3x + 2$ identificando suas raízes 1 e 2:',
+        math: 'x^2 - 3x + 2 = (x - 1)(x - 2)'
+      },
+      {
+        title: 'Passo 2: Decomposição em Frações Parciais',
+        desc: 'Montamos a soma de frações parciais:',
+        math: '\\frac{1}{(x-1)(x-2)} = \\frac{A}{x-1} + \\frac{B}{x-2}'
+      },
+      {
+        title: 'Passo 3: Achar as Constantes A e B',
+        desc: 'Igualamos o numerador: $1 = A(x-2) + B(x-1)$. Para $x = 1 \\implies A = -1$. Para $x = 2 \\implies B = 1$. A integral se reescreve como:',
+        math: '\\int \\left(\\frac{-1}{x-1} + \\frac{1}{x-2}\\right) \\, dx'
+      },
+      {
+        title: 'Passo 4: Integrar os Termos',
+        desc: 'Calculamos os logaritmos de cada termo e somamos a constante C:',
+        math: '\\ln|x - 2| - \\ln|x - 1| + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Fatoração de Quadrática',
+        focusMath: '\\frac{1}{\\color{#8b5cf6}{x^2 - 3x + 2}} \\implies \\frac{1}{\\color{#8b5cf6}{(x - 1)(x - 2)}}',
+        question: 'Quais são as raízes reais que fatoram o trinômio $x^2 - 3x + 2$?',
+        options: [
+          { text: '1 e 2', isCorrect: true, feedback: 'Correto! O produto é 2 e a soma é 3.' },
+          { text: '-1 e -2', isCorrect: false, feedback: 'Não, pois o produto seria positivo, mas a soma seria negativa.' }
+        ],
+        tip: 'Procure dois números cuja soma seja 3 e o produto seja 2.'
+      },
+      {
+        title: 'Constantes das Frações',
+        focusMath: '1 = \\color{#8b5cf6}{A(x - 2) + B(x - 1)}',
+        question: 'Dada a equação, se aplicarmos $x=2$, qual valor encontramos para a constante $B$?',
+        options: [
+          { text: '$B = 1$', isCorrect: true, feedback: 'Exatamente! Zera o termo de $A$, sobrando $1 = B(2-1) \\implies B=1$.' },
+          { text: '$B = -1$', isCorrect: false, feedback: 'Cuidado com os sinais das subtrações.' }
+        ],
+        tip: 'Substitua $x=2$ na igualdade.'
+      }
+    ]
+  },
+  'integral de (2x + 3) / (x^2 - 9) dx': {
+    query: 'integral de (2x + 3) / (x^2 - 9) dx',
+    normalizedQuery: '(2x + 3) / (x^2 - 9)',
+    latexFormula: '\\int \\frac{2x + 3}{x^2 - 9} \\, dx',
+    latexResult: '\\frac{3}{2}\\ln|x - 3| + \\frac{1}{2}\\ln|x + 3| + C',
+    rawResult: '1.5 * log(abs(x - 3)) + 0.5 * log(abs(x + 3)) + C',
+    functionName: 'f(x) = (2x+3)/(x^2-9)',
+    evaluate: (x) => (x !== 3 && x !== -3) ? 1.5 * Math.log(Math.abs(x - 3)) + 0.5 * Math.log(Math.abs(x + 3)) : 0,
+    defaultLimits: { a: 4, b: 6 },
+    sliderLimits: { min: -6, max: 6, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Fatorar o Denominador',
+        desc: 'Fatoramos a diferença de quadrados no denominator:',
+        math: 'x^2 - 9 = (x - 3)(x + 3)'
+      },
+      {
+        title: 'Passo 2: Decomposição em Frações Parciais',
+        desc: 'Escrevemos os termos de frações mais simples:',
+        math: '\\frac{2x+3}{(x-3)(x+3)} = \\frac{A}{x-3} + \\frac{B}{x+3}'
+      },
+      {
+        title: 'Passo 3: Achar as Constantes A e B',
+        desc: 'Montamos a igualdade do numerador: $2x+3 = A(x+3) + B(x-3)$. Para $x = 3 \\implies 9 = 6A \\implies A = 3/2$. Para $x = -3 \\implies -3 = -6B \\implies B = 1/2$. A integral se torna:',
+        math: '\\int \\left(\\frac{3/2}{x-3} + \\frac{1/2}{x+3}\\right) \\, dx'
+      },
+      {
+        title: 'Passo 4: Resolver as Integrais Logarítmicas',
+        desc: 'Integramos cada termo isoladamente e somamos a constante C:',
+        math: '\\frac{3}{2}\\ln|x - 3| + \\frac{1}{2}\\ln|x + 3| + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Fatoração do Denominador',
+        focusMath: '\\frac{2x + 3}{\\color{#8b5cf6}{x^2 - 9}} \\implies \\frac{2x + 3}{\\color{#8b5cf6}{(x - 3)(x + 3)}}',
+        question: 'Qual fatoração representa a diferença de quadrados $x^2 - 9$?',
+        options: [
+          { text: '$(x - 3)(x + 3)$', isCorrect: true, feedback: 'Correto! Fatoramos como a soma pela diferença.' },
+          { text: '$(x - 3)^2$', isCorrect: false, feedback: 'Não, isso representaria $x^2 - 6x + 9$.' }
+        ],
+        tip: 'Lembre-se que $\\sqrt{9} = 3$.'
+      },
+      {
+        title: 'Encontrar a constante B',
+        focusMath: '2x + 3 = A(x + 3) + \\color{#8b5cf6}{B(x - 3)}',
+        question: 'Para determinar $B$, qual valor de $x$ devemos usar para anular a constante $A$?',
+        options: [
+          { text: '$x = -3$', isCorrect: true, feedback: 'Perfeito! Se $x=-3$, temos $2(-3)+3 = B(-3-3) \\implies -3 = -6B \\implies B = 1/2$.' },
+          { text: '$x = 3$', isCorrect: false, feedback: 'Usar $x=3$ anulará o termo de $B$, ajudando a achar $A$.' }
+        ],
+        tip: 'Observe qual termo anula $(x+3)$.'
+      }
+    ]
+  },
+  'integral de x / (x^2 - 4) dx': {
+    query: 'integral de x / (x^2 - 4) dx',
+    normalizedQuery: 'x / (x^2 - 4)',
+    latexFormula: '\\int \\frac{x}{x^2 - 4} \\, dx',
+    latexResult: '\\frac{1}{2}\\ln|x^2 - 4| + C',
+    rawResult: '0.5 * log(abs(x^2 - 4)) + C',
+    functionName: 'f(x) = x / (x^2 - 4)',
+    evaluate: (x) => Math.abs(x) !== 2 ? 0.5 * Math.log(Math.abs(Math.pow(x, 2) - 4)) : 0,
+    defaultLimits: { a: 3, b: 5 },
+    sliderLimits: { min: -5, max: 5, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Reconhecer a Substituição U como alternativa mais rápida',
+        desc: 'Embora resolva-se por frações parciais, notamos que o numerador é proporcional à derivada do denominador. Definimos:',
+        math: 'u = x^2 - 4'
+      },
+      {
+        title: 'Passo 2: Calcular o Diferencial du',
+        desc: 'Derivamos $u$:',
+        math: 'du = 2x \\, dx \\implies x \\, dx = \\frac{du}{2}'
+      },
+      {
+        title: 'Passo 3: Substituir e Resolver',
+        desc: 'Temos:',
+        math: '\\int \\frac{1}{u} \\frac{du}{2} = \\frac{1}{2} \\ln|u| + C'
+      },
+      {
+        title: 'Passo 4: Retornar à variável original x',
+        desc: 'Substituímos $u = x^2 - 4$:',
+        math: '\\frac{1}{2}\\ln|x^2 - 4| + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Escolha de Método',
+        focusMath: '\\int \\frac{\\color{#8b5cf6}{x}}{\\color{#8b5cf6}{x^2 - 4}} \\, dx',
+        question: 'Embora o denominador seja fatorável, que método é mais rápido neste caso específico?',
+        options: [
+          { text: 'Substituição simples com $u = x^2 - 4$', isCorrect: true, feedback: 'Exatamente! A derivada do denominador está contida no numerador.' },
+          { text: 'Decomposição em Frações Parciais completa', isCorrect: false, feedback: 'Frações parciais funciona, mas exigiria muito mais álgebra.' }
+        ],
+        tip: 'Verifique se o numerador é de grau exatamente menor em 1 que o denominador.'
+      }
+    ]
+  },
+  'integral de 1 / (x^2 + 3x + 2) dx': {
+    query: 'integral de 1 / (x^2 + 3x + 2) dx',
+    normalizedQuery: '1 / (x^2 + 3x + 2)',
+    latexFormula: '\\int \\frac{1}{x^2 + 3x + 2} \\, dx',
+    latexResult: '\\ln|x + 1| - \\ln|x + 2| + C',
+    rawResult: 'log(abs(x + 1)) - log(abs(x + 2)) + C',
+    functionName: 'f(x) = 1/(x^2 + 3x + 2)',
+    evaluate: (x) => (x !== -1 && x !== -2) ? Math.log(Math.abs(x + 1)) - Math.log(Math.abs(x + 2)) : 0,
+    defaultLimits: { a: 0, b: 2 },
+    sliderLimits: { min: -4, max: 4, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Fatorar o Denominador',
+        desc: 'Fatoramos o trinômio do denominador nas suas duas raízes reais -1 e -2:',
+        math: 'x^2 + 3x + 2 = (x + 1)(x + 2)'
+      },
+      {
+        title: 'Passo 2: Decomposição em Frações Parciais',
+        desc: 'Escrevemos como termos mais simples:',
+        math: '\\frac{1}{(x+1)(x+2)} = \\frac{A}{x+1} + \\frac{B}{x+2}'
+      },
+      {
+        title: 'Passo 3: Achar as Constantes A e B',
+        desc: 'Igualamos o numerador: $1 = A(x+2) + B(x+1)$. Para $x = -1 \\implies A = 1$. Para $x = -2 \\implies B = -1$. A integral vira:',
+        math: '\\int \\left(\\frac{1}{x+1} - \\frac{1}{x+2}\\right) \\, dx'
+      },
+      {
+        title: 'Passo 4: Integrar os Termos',
+        desc: 'Integramos os termos logarítmicos e somamos a constante C:',
+        math: '\\ln|x + 1| - \\ln|x + 2| + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Fatoração do Denominador',
+        focusMath: '\\frac{1}{\\color{#8b5cf6}{x^2 + 3x + 2}} \\implies \\frac{1}{\\color{#8b5cf6}{(x + 1)(x + 2)}}',
+        question: 'Como podemos reescrever o polinômio quadrático $x^2 + 3x + 2$ de forma fatorada?',
+        options: [
+          { text: '$(x + 1)(x + 2)$', isCorrect: true, feedback: 'Correto! O produto dos números é 2 e a soma é 3.' },
+          { text: '$(x - 1)(x - 2)$', isCorrect: false, feedback: 'Não, pois as raízes correspondentes seriam positivas, gerando -3x no termo linear.' }
+        ],
+        tip: 'Procure dois números cuja soma seja 3 e o produto seja 2.'
+      },
+      {
+        title: 'Resultado Final',
+        focusMath: '\\ln|\\color{#8b5cf6}{x + 1}| - \\ln|\\color{#8b5cf6}{x + 2}| + C',
+        question: 'Integrando as duas frações, qual é o resultado logarítmico final?',
+        options: [
+          { text: '$\\ln|x + 1| - \\ln|x + 2| + C$', isCorrect: true, feedback: 'Excelente! Você completou a decomposição com sucesso.' },
+          { text: '$\\ln|x + 2| - \\ln|x + 1| + C$', isCorrect: false, feedback: 'Cuidado! Os sinais das constantes das frações foram invertidos.' }
+        ],
+        tip: 'Verifique qual termo está com a constante positiva $A=1$ e qual com $B=-1$.'
+      }
+    ]
+  },
+  'integral de (3x + 5) / (x^2 - 1) dx': {
+    query: 'integral de (3x + 5) / (x^2 - 1) dx',
+    normalizedQuery: '(3x + 5) / (x^2 - 1)',
+    latexFormula: '\\int \\frac{3x + 5}{x^2 - 1} \\, dx',
+    latexResult: '4\\ln|x - 1| - \\ln|x + 1| + C',
+    rawResult: '4 * log(abs(x - 1)) - log(abs(x + 1)) + C',
+    functionName: 'f(x) = (3x+5)/(x^2-1)',
+    evaluate: (x) => Math.abs(x) !== 1 ? 4 * Math.log(Math.abs(x - 1)) - Math.log(Math.abs(x + 1)) : 0,
+    defaultLimits: { a: 2, b: 4 },
+    sliderLimits: { min: -5, max: 5, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Fatorar o Denominador',
+        desc: 'Reconhecemos a diferença de quadrados:',
+        math: 'x^2 - 1 = (x - 1)(x + 1)'
+      },
+      {
+        title: 'Passo 2: Decomposição em Frações Parciais',
+        desc: 'Montamos a igualdade das frações:',
+        math: '\\frac{3x+5}{(x-1)(x+1)} = \\frac{A}{x-1} + \\frac{B}{x+1}'
+      },
+      {
+        title: 'Passo 3: Achar A e B',
+        desc: 'Montamos a igualdade dos numeradores: $3x+5 = A(x+1) + B(x-1)$. Para $x = 1 \\implies 8 = 2A \\implies A = 4$. Para $x = -1 \\implies 2 = -2B \\implies B = -1$. A integral se reescreve como:',
+        math: '\\int \\left(\\frac{4}{x-1} - \\frac{1}{x+1}\\right) \\, dx'
+      },
+      {
+        title: 'Passo 4: Integrar os Termos',
+        desc: 'Calculamos os logaritmos finais de cada fração:',
+        math: '4\\ln|x - 1| - \\ln|x + 1| + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Encontrar a constante A',
+        focusMath: '3x + 5 = \\color{#8b5cf6}{A(x + 1)} + B(x - 1)',
+        question: 'Qual valor de $x$ nos ajuda a encontrar $A$ zerando o termo contendo $B$?',
+        options: [
+          { text: '$x = 1$', isCorrect: true, feedback: 'Correto! Temos $3(1)+5 = A(1+1) \\implies 8 = 2A \\implies A = 4$.' },
+          { text: '$x = -1$', isCorrect: false, feedback: 'Isso zerará o termo de $A$, ajudando a achar $B$ em vez disso.' }
+        ],
+        tip: 'Zere o termo $(x - 1)$ substituindo $x$.'
+      },
+      {
+        title: 'Resultado Final',
+        focusMath: '4\\ln|\\color{#8b5cf6}{x - 1}| - \\ln|\\color{#8b5cf6}{x + 1}| + C',
+        question: 'Com as frações decompostas em $\\frac{4}{x-1} - \\frac{1}{x+1}$, qual é o resultado da integral?',
+        options: [
+          { text: '$4\\ln|x - 1| - \\ln|x + 1| + C$', isCorrect: true, feedback: 'Excelente! Integração por frações parciais realizada com perfeição!' },
+          { text: '$\\ln|x - 1| - 4\\ln|x + 1| + C$', isCorrect: false, feedback: 'Atenção, o coeficiente 4 acompanha o termo correspondente a $x-1$.' }
+        ],
+        tip: 'Mantenha os coeficientes $A=4$ e $B=-1$ na frente dos seus respectivos logaritmos.'
+      }
+    ]
+  },
+  'integral de 1 / (x^2 - 4) dx': {
+    query: 'integral de 1 / (x^2 - 4) dx',
+    normalizedQuery: '1 / (x^2 - 4)',
+    latexFormula: '\\int \\frac{1}{x^2 - 4} \\, dx',
+    latexResult: '\\frac{1}{4}\\ln|x - 2| - \\frac{1}{4}\\ln|x + 2| + C',
+    rawResult: '0.25 * log(abs(x - 2)) - 0.25 * log(abs(x + 2)) + C',
+    functionName: 'f(x) = 1 / (x^2 - 4)',
+    evaluate: (x) => Math.abs(x) !== 2 ? 0.25 * Math.log(Math.abs(x - 2)) - 0.25 * Math.log(Math.abs(x + 2)) : 0,
+    defaultLimits: { a: 3, b: 5 },
+    sliderLimits: { min: -5, max: 5, step: 0.1 },
+    steps: [
+      {
+        title: 'Passo 1: Fatorar o Denominador',
+        desc: 'Fatoramos a diferença de quadrados:',
+        math: 'x^2 - 4 = (x - 2)(x + 2)'
+      },
+      {
+        title: 'Passo 2: Decomposição em Frações Parciais',
+        desc: 'Escrevemos em termos simples:',
+        math: '\\frac{1}{(x-2)(x+2)} = \\frac{A}{x-2} + \\frac{B}{x+2}'
+      },
+      {
+        title: 'Passo 3: Achar as Constantes A e B',
+        desc: 'Montamos a igualdade do numerador: $1 = A(x+2) + B(x-2)$. Para $x = 2 \\implies A = 1/4$. Para $x = -2 \\implies B = -1/4$. A integral fica:',
+        math: '\\int \\left(\\frac{1/4}{x-2} - \\frac{1/4}{x+2}\\right) \\, dx'
+      },
+      {
+        title: 'Passo 4: Integrar os Termos',
+        desc: 'Calculamos as duas integrais logarítmicas e somamos C:',
+        math: '\\frac{1}{4}\\ln|x - 2| - \\frac{1}{4}\\ln|x + 2| + C'
+      }
+    ],
+    tutorSteps: [
+      {
+        title: 'Fatoração do Denominador',
+        focusMath: '\\frac{1}{\\color{#8b5cf6}{x^2 - 4}} \\implies \\frac{1}{\\color{#8b5cf6}{(x - 2)(x + 2)}}',
+        question: 'Qual é a fatoração do termo quadrático do denominador $x^2 - 4$?',
+        options: [
+          { text: '$(x - 2)(x + 2)$', isCorrect: true, feedback: 'Correto! Fatoramos como a soma pela diferença das raízes da raiz quadrada de 4.' },
+          { text: '$(x - 4)(x + 4)$', isCorrect: false, feedback: 'Não, lembre-se que 4 é $2^2$, a raiz é 2.' }
+        ],
+        tip: 'Fatore usando a diferença de quadrados $a^2 - b^2 = (a - b)(a + b)$.'
+      },
+      {
+        title: 'Resultado Final',
+        focusMath: '\\frac{1}{4}\\ln|\\color{#8b5cf6}{x - 2}| - \\frac{1}{4}\\ln|\\color{#8b5cf6}{x + 2}| + C',
+        question: 'Qual é o resultado final da integração após as substituições?',
+        options: [
+          { text: '$\\frac{1}{4}\\ln|x - 2| - \\frac{1}{4}\\ln|x + 2| + C$', isCorrect: true, feedback: 'Excelente! Decomposição e integração perfeitas.' },
+          { text: '$\\frac{1}{2}\\ln|x - 2| - \\frac{1}{2}\\ln|x + 2| + C$', isCorrect: false, feedback: 'Cuidado! As constantes de decomposição valem $1/4$, não $1/2$.' }
+        ],
+        tip: 'Lembre-se que $1 = A(2+2) \\implies A = 1/4$.'
       }
     ]
   }
@@ -448,10 +1823,14 @@ function cleanNaturalLanguageQuery(queryText) {
     .replace(/\bsen(?:o)?\b/gi, 'sin')
     .replace(/\bcos[s]?[e]?[n]?[o]?\b/gi, 'cos')
     .replace(/\b(tangente|tg)\b/gi, 'tan')
-    .replace(/\b(arctg|arctan)\b/gi, 'arctan')
+    .replace(/\b(arctg|arctan)\b/gi, 'atan')
+    .replace(/\b(arcsen|arcsin)\b/gi, 'asin')
+    .replace(/\barccos\b/gi, 'acos')
+    .replace(/\bcotg\b/gi, 'cot')
+    .replace(/\bcosec\b/gi, 'csc')
     .replace(/\braiz\s+quadrada\b/gi, 'sqrt')
     .replace(/\braiz\b/gi, 'sqrt')
-    .replace(/\bln\b/gi, 'ln');
+    .replace(/\bln\b/gi, 'log');
 
   // 1. Traduzir termos matemáticos e envelopar funções primeiro para proteger o argumento
   expr = expr
@@ -468,8 +1847,13 @@ function cleanNaturalLanguageQuery(queryText) {
     .replace(/\b(cosseno|cos)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'cos($2)')
     .replace(/\b(tangente|tan|tg)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'tan($2)')
     .replace(/\b(raiz\s+quadrada|raiz)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'sqrt($2)')
-    .replace(/\b(logaritmo\s+natural|ln)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'ln($2)')
-    .replace(/\b(logaritmo|log)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'log($2)');
+    .replace(/\b(logaritmo\s+natural|ln)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'log($2)')
+    .replace(/\b(logaritmo|log)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'log($2)')
+    .replace(/\b(arctan|arctg)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'atan($2)')
+    .replace(/\b(arcsin|arcsen)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'asin($2)')
+    .replace(/\b(arccos)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'acos($2)')
+    .replace(/\b(cotg|cot)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'cot($2)')
+    .replace(/\b(cosec|csc)\s+(?:de\s+)?([xya-z0-9]+)/gi, 'csc($2)');
 
   // 2. Remover prefixos de comandos em linguagem natural
   const prefixes = [
@@ -512,10 +1896,15 @@ function canonicalize(expr) {
     .replace(/\\,/g, '')
     .replace(/\\cdot/g, '')
     .replace(/\\/g, '') // remove contra-barras do LaTeX
-    .replace(/sen/g, 'sin')
-    .replace(/tg/g, 'tan')
-    .replace(/arctg/g, 'arctan')
-    .replace(/arcsen/g, 'arcsin')
+    .replace(/seno|sen/g, 'sin')
+    .replace(/cosseno/g, 'cos')
+    .replace(/tangente|tg/g, 'tan')
+    .replace(/arctg|arctan/g, 'atan')
+    .replace(/arcsen|arcsin/g, 'asin')
+    .replace(/arccos/g, 'acos')
+    .replace(/cotg/g, 'cot')
+    .replace(/cosec/g, 'csc')
+    .replace(/ln/g, 'log')
     .replace(/[\(\)]/g, '') // remove parênteses para comparar "sin(x)" e "sin x" igualmente
     .trim();
 }
@@ -686,6 +2075,9 @@ export function integrateNumerically(evaluateFn, a, b) {
 export function formatFriendlyResult(latexText) {
   let result = latexText;
   
+  // Remover operadores do tipo \operatorname{...}
+  result = result.replace(/\\operatorname\{([^}]+)\}/g, '$1');
+  
   // Remover símbolos de espaço LaTeX
   result = result.replace(/\\,/g, ' ');
   
@@ -699,6 +2091,11 @@ export function formatFriendlyResult(latexText) {
   // Converter operadores e multiplicadores de programação por matemáticos
   result = result.replace(/\*/g, ' · ');
 
+  // Converter inversas trigonométricas com expoente -1 do LaTeX para nomenclatura tradicional
+  result = result.replace(/\\cos\^\{-1\}/g, 'arccos');
+  result = result.replace(/\\sin\^\{-1\}/g, 'arcsen');
+  result = result.replace(/\\tan\^\{-1\}/g, 'arctg');
+
   // Converter funções trigonométricas e logarítmicas para nomenclatura em Português
   result = result.replace(/\\sin/g, 'sen');
   result = result.replace(/\\cos/g, 'cos');
@@ -707,12 +2104,20 @@ export function formatFriendlyResult(latexText) {
   result = result.replace(/\\arcsin/g, 'arcsen');
   result = result.replace(/\\arccos/g, 'arccos');
   result = result.replace(/\\ln/g, 'ln');
+  result = result.replace(/\\log/g, 'ln'); // mathjs gera \log para log (ln)
+  result = result.replace(/\\cot/g, 'cotg');
+  result = result.replace(/\\csc/g, 'cosec');
 
   // Adicional para nomenclatura pura sem LaTeX
   result = result.replace(/\bsin\b/g, 'sen');
   result = result.replace(/\btan\b/g, 'tg');
   result = result.replace(/\barctan\b/g, 'arctg');
   result = result.replace(/\barcsin\b/g, 'arcsen');
+  result = result.replace(/\bacos\b/g, 'arccos');
+  result = result.replace(/\basin\b/g, 'arcsen');
+  result = result.replace(/\batan\b/g, 'arctg');
+  result = result.replace(/\bcot\b/g, 'cotg');
+  result = result.replace(/\bcsc\b/g, 'cosec');
   
   // Simplificar expoentes com adição: x^{2+1} → x^3
   result = result.replace(/\^\{(\d+)\+(\d+)\}/g, (match, a, b) => {

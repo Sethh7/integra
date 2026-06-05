@@ -103,3 +103,31 @@ Este arquivo documenta as inconsistências e bugs detectados no código-fonte do
 - **Descrição do Problema:** A substituição de abreviações trigonométricas no componente `<MathInline>` não diferenciava se a expressão matemática original já estava formatada com barra invertida no padrão LaTeX (como `\cos`). Por conta disso, expressões válidas como `\cos` sofriam substituição apenas na string "cos", transformando-se incorretamente em `\\operatorname{cos}`. Em KaTeX, a barra invertida dupla `\\` representa uma quebra de linha, fazendo com que o restante do nome fosse impresso literalmente como o texto "operatornamecos" na tela.
 - **Resolução:** Utilizei a técnica de lookbehind negativo em JavaScript (`(?<!\\)`) nas expressões regulares de substituição de palavras-chave como `sen`, `tg`, `arctg`, `cos` e `ln`. Com isso, as expressões que já estão precedidas por barra invertida (como `\cos` ou `\ln`) são preservadas no padrão nativo do LaTeX, enquanto palavras em texto puro (como `cos` ou `sen`) são devidamente substituídas pelos operadores de upright (`\cos` e `\operatorname{sen}`).
 
+---
+
+## 15. Limitação e Resposta Fictícia para Integrais Polinomiais Genéricas
+- **Arquivo afetado:** [mathSolver.js](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/src/mathSolver.js)
+- **Descrição do Problema:** O aplicativo possuía apenas um caso especial simples que resolvia a potência pura `x^n`. Para quaisquer outras expressões polinomiais genéricas que fossem digitadas (por exemplo, `x`, `2x`, `x^2 + 5` ou `3x^3 + 2x^2`), o solucionador caía na lógica genérica e retornava o resultado abstrato `F(x) + C` com passos genéricos estáticos, fornecendo respostas subdesenvolvidas e insuficientes no Modo Resolver e no Modo Tutor.
+- **Resolução:** Desenvolvi um integrador simbólico recursivo estrutural (`integrateNode`) baseado na árvore sintática (AST) do `math.js`. O solucionador agora analisa e resolve dinamicamente qualquer polinômio arbitrário com termos de potências positivas, negativas (incluindo a regra do logaritmo natural para $x^{-1}$), coeficientes multiplicativos constantes, operadores de soma/subtração e divisões por constantes. Também implementei a simplificação algébrica automática de termos fracionários resultantes e a geração dinâmica de explicações detalhadas passo a passo, além de montar tutorSteps interativos e dinâmicos para qualquer polinômio inserido pelo usuário.
+
+---
+
+## 16. Teste de Cobertura e Resoluções Ricas para 25 Integrais Complexas
+- **Arquivos afetados:** [mathSolver.js](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/src/mathSolver.js) e [scratch_test.js](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/scratch_test.js)
+- **Descrição do Problema:** O aplicativo exibia apenas a resposta analítica genérica simplificada (`F(x) + C`) e tutorias estáticas sem detalhamento para 25 integrais de nível universitário (abrangendo Substituição U, Partes e Frações Parciais) que são cruciais para a validação didática rica do app. Além disso, o script de testes numéricos falhava na avaliação de `arcsen(x)` e em frações parciais por utilizar um ponto de teste fixo ($x=2$) que caía fora do domínio real ou em assíntotas verticais dos denominadores (divisão por zero).
+- **Resolução:**
+  - Adicionei suporte analítico nativo rico (passo a passo em LaTeX) e etapas interativas do Modo Tutor para todas as 25 novas integrais em `mathSolver.js`, com destaques visuais em KaTeX roxo (`\color{#8b5cf6}{...}`) nos passos do tutor.
+  - Ajustei a rotina de testes em `scratch_test.js` para usar $x = 0.5$ em termos logarítmicos, raízes e arcos trigonométricos invertidos, e $x = 5$ em frações parciais, blindando o executor contra erros de assíntotas e valores imaginários. Todos os 25 testes agora rodam e passam com 100% de sucesso.
+
+---
+
+## 17. Expansão de Testes com 100 Exemplos Complexos e Aprimoramento de NLP Trigonométrico/Logarítmico
+- **Arquivos afetados:** [mathSolver.js](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/src/mathSolver.js) e [scratch_test.js](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/scratch_test.js)
+- **Descrição do Problema:** Ao expandir a suite de testes para 100 exemplos reais e complexos de integrais universitárias, detectaram-se falhas em 17 integrais com termos como `ln(x*ln(x))`, `cotg(x)`, `cosec(x)^2`, `arccos(x)`, `ln(x + 1)`. O `mathjs` falhava na compilação porque termos em português/abreviados (como `cotg`, `cosec`, `arccos`, `arcsin`, `arctan`) não eram traduzidos aos seus equivalentes em inglês aceitos pelo motor matemático. O mesmo acontecia com `ln` (que no `mathjs` é traduzido nativamente por `log`). Como estas strings não eram reconhecidas como funções nativas, eram adicionadas erroneamente ao escopo como variáveis de valor `1` e quebravam a avaliação com `TypeError: 'ln' is not a function`.
+- **Resolução:**
+  - Atualizei a rotina `cleanNaturalLanguageQuery` para converter `ln` em `log` e as demais funções trigonométricas/inversas aos padrões nativos aceitos pelo `mathjs` (`cot`, `csc`, `acos`, `asin`, `atan`).
+  - Refatorei a função `canonicalize` para garantir compatibilidade estrutural exata com as novas funções durante a comparação de exemplos predefinidos.
+  - Atualizei o formatador `formatFriendlyResult` para remover corretamente comandos do tipo `\operatorname{...}` no LaTeX (evitando que fossem impressos na tela de forma truncada como `operatornamecos` quando removidas as barras e chaves) e traduzir termos como `\cos^{-1}` e `\cot` de volta para `arccos` e `cotg` em português amigável de forma impecável.
+  - Ajustei a seleção inteligente do ponto de teste `testX` no script `scratch_test.js` para diferenciar raízes reais puras (usando `testX = 2` para validar domínios como em `raiz(x - 1)`) de funções trigonométricas inversas (mantendo `testX = 0.5`), garantindo conformidade de domínio.
+  - A execução de `node scratch_test.js` passou a rodar perfeitamente, alcançando taxa de sucesso de **100/100 (100% de sucesso)** sem regressões e com o build de produção do Vite 100% íntegro.
+
