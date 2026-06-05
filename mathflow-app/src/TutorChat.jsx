@@ -1,4 +1,61 @@
 import React, { useState, useEffect, useRef } from 'react';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+
+// Componente para renderizar textos com fórmulas matemáticas delimitadas por $
+function MathText({ text }) {
+  if (!text) return null;
+  const parts = text.split(/(\$[^\$]+\$)/g);
+  return (
+    <>
+      {parts.map((part, idx) => {
+        if (part.startsWith('$') && part.endsWith('$')) {
+          const formula = part.slice(1, -1);
+          return <MathInline key={idx} formula={formula} />;
+        }
+        return <span key={idx}>{part}</span>;
+      })}
+    </>
+  );
+}
+
+function MathInline({ formula }) {
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (containerRef.current) {
+      try {
+        let cleanFormula = formula;
+        
+        // Ajustar Termo X para ficar em \text{} para exibição limpa
+        if (cleanFormula.includes('Termo')) {
+          cleanFormula = cleanFormula.replace(/Termo\s*\\,\s*(\d+):/gi, '\\text{Termo $1}:');
+        }
+        
+        // Traduzir funções trigonométricas e logaritmos LaTeX no KaTeX
+        cleanFormula = cleanFormula
+          .replace(/\\sin\b/g, '\\operatorname{sen}')
+          .replace(/\\tan\b/g, '\\operatorname{tg}')
+          .replace(/\\arctan\b/g, '\\operatorname{arctg}')
+          .replace(/\\arcsin\b/g, '\\operatorname{arcsen}')
+          .replace(/(?<!\\)\bsen\b/g, '\\operatorname{sen}')
+          .replace(/(?<!\\)\btg\b/g, '\\operatorname{tg}')
+          .replace(/(?<!\\)\barctg\b/g, '\\operatorname{arctg}')
+          .replace(/(?<!\\)\bcos\b/g, '\\cos')
+          .replace(/(?<!\\)\bln\b/g, '\\ln');
+
+        katex.render(cleanFormula, containerRef.current, {
+          displayMode: false,
+          throwOnError: false
+        });
+      } catch (err) {
+        containerRef.current.textContent = formula;
+      }
+    }
+  }, [formula]);
+
+  return <span ref={containerRef} style={{ display: 'inline-block', padding: '0 2px', verticalAlign: 'middle' }} />;
+}
 
 export default function TutorChat({ problemData, onReset }) {
   const [messages, setMessages] = useState([]);
@@ -12,7 +69,7 @@ export default function TutorChat({ problemData, onReset }) {
 
   const steps = problemData.tutorSteps || [
     {
-      question: `Vamos estudar a integral de f(x) = ${problemData.query}. Tente usar os sliders e o gráfico interativo para entender a área integrada!`,
+      question: `Vamos estudar a integral de $f(x) = ${problemData.query}$. Tente usar os sliders e o gráfico interativo para entender a área integrada!`,
       options: [
         { text: 'Entendi, vou testar!', isCorrect: true, feedback: 'Excelente! Sinta-se livre para arrastar os controles e observar os limites de integração no gráfico.' }
       ],
@@ -152,7 +209,9 @@ export default function TutorChat({ problemData, onReset }) {
           <div className="tutor-avatar">🤖</div>
           <div>
             <div className="tutor-name">Tutor IA</div>
-            <div className="tutor-sub">{problemData.functionName || 'Expressão matemática'}</div>
+            <div className="tutor-sub">
+              <MathText text={problemData.functionName ? `$${problemData.functionName}$` : 'Expressão matemática'} />
+            </div>
           </div>
         </div>
         <div className="tutor-header-actions">
@@ -162,12 +221,40 @@ export default function TutorChat({ problemData, onReset }) {
         </div>
       </div>
 
+      {/* Indicador de Progresso e Foco do Cálculo */}
+      {currentStep && (
+        <div className="tutor-focus-panel">
+          <div className="tutor-progress-track">
+            {steps.map((step, idx) => (
+              <div 
+                key={idx} 
+                className={`progress-step-node ${idx < currentStepIndex ? 'completed' : idx === currentStepIndex ? 'active' : ''}`}
+              >
+                <div className="step-node-dot">
+                  {idx < currentStepIndex ? '✓' : idx + 1}
+                </div>
+                <span className="step-node-label">{step.title || `Etapa ${idx + 1}`}</span>
+              </div>
+            ))}
+          </div>
+
+          {currentStep.focusMath && (
+            <div className="tutor-math-focus-box">
+              <div className="focus-box-tag">Foco do Cálculo Atual</div>
+              <div className="focus-math-rendered">
+                <MathInline formula={currentStep.focusMath} />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Corpo da Conversa */}
       <div className="chat-body" ref={chatBodyRef}>
         {messages.map((msg) => (
           <div key={msg.id} className={`message-row ${msg.sender}`}>
             <div className="msg-bubble">
-              {msg.text}
+              <MathText text={msg.text} />
             </div>
           </div>
         ))}
@@ -206,7 +293,7 @@ export default function TutorChat({ problemData, onReset }) {
                   <span style={{ fontWeight: '700', color: 'var(--primary)' }}>
                     {String.fromCharCode(65 + idx)})
                   </span>{' '}
-                  {option.text}
+                  <MathText text={option.text} />
                 </button>
               );
             })}

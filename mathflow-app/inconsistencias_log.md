@@ -72,3 +72,34 @@ Este arquivo documenta as inconsistências e bugs detectados no código-fonte do
 - **Descrição do Problema:** O arquivo de documentação inicial continha apenas as informações genéricas em inglês do boilerplate do Vite, sem detalhar os recursos de inteligência matemática do app e sem fornecer instruções claras em português para novos desenvolvedores executarem e testarem o projeto.
 - **Resolução:** O arquivo foi reescrito integralmente em Português do Brasil, descrevendo as funcionalidades (KaTeX, NLP, Timers, Modo Tutor, Integrais Parciais) e fornecendo o passo a passo completo de execução (`npm install` e `npm run dev`).
 
+---
+
+## 11. Divergência na Renderização Matemática do Modo Tutor
+- **Arquivos afetados:** [TutorChat.jsx](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/src/TutorChat.jsx) e [mathSolver.js](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/src/mathSolver.js)
+- **Descrição do Problema:** Ao contrário do painel passo a passo que utilizava KaTeX para exibição rica das fórmulas matemáticas, o Modo Tutor exibia expressões como texto bruto e sem formatação (ex: `x³ / 3` ou `\int (f(x) + g(x))dx`). Isso resultava em uma experiência visual incoerente e prejudicava a leitura acadêmica das equações nas perguntas e respostas do chat.
+- **Resolução:** Foi implementado o componente `<MathText>` no `TutorChat.jsx` para interpretar e renderizar dinamicamente partes matemáticas delimitadas por `$`. Além disso, todas as fórmulas dos `tutorSteps` no `mathSolver.js` foram mapeadas e envolvidas em delimitadores de cifrão (`$`) utilizando formatação e sintaxe KaTeX/LaTeX legítima.
+
+---
+
+## 12. Falsos Positivos na Detecção de Integrais Predefinidas
+- **Arquivo afetado:** [mathSolver.js](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/src/mathSolver.js)
+- **Descrição do Problema:** A verificação de integrais predefinidas utilizava a função `.includes(...)` em substrings cruzadas do input do usuário com as chaves e valores cadastrados. Por conta disso, qualquer consulta curta ou parcial que fosse substring de um exemplo (como digitar apenas `x²`, `3x`, `cos(x)` ou `dx`) erroneamente ativava o Modo Tutor correspondente a um dos exemplos estáticos (ex: retornando a resposta de `x² + 3x` para uma consulta de apenas `x²`), impossibilitando a resolução genérica e correta para outras variações.
+- **Resolução:** Foi implementada uma função de normalização canônica estrutural (`canonicalize`) que remove todos os espaços, parênteses e caracteres irrelevantes de formatação, além de traduzir termos trigonométricos. A busca por integrais predefinidas agora é baseada em uma comparação de igualdade estrita (`===`) entre as formas canônicas do input do usuário e as chaves cadastradas, garantindo que o Modo Tutor seja disparado somente em casos de correspondência semântica exata e permitindo que outras variações caiam corretamente no fluxo de resolução genérica.
+
+---
+
+## 13. Melhoria na Inteligência Visual e Rastreabilidade do Modo Tutor
+- **Arquivos afetados:** [TutorChat.jsx](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/src/TutorChat.jsx), [mathSolver.js](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/src/mathSolver.js) e [App.css](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/src/App.css)
+- **Descrição do Problema:** O Modo Tutor não dava ênfase visual sobre qual parte específica da integral ou do cálculo estava sob discussão a cada etapa, fazendo com que a conversa do chat ficasse desconectada do progresso da equação. Também faltava um indicador visual do progresso geral dos passos da resolução do problema no cabeçalho do chat.
+- **Resolução:** 
+  - Foi criado o painel de Foco do Cálculo (`tutor-focus-panel`) posicionado de forma fixa e visível na parte superior do card de chat do Tutor.
+  - Implementei uma trilha de progresso (`tutor-progress-track`) contendo nós visuais animados para cada etapa resolvida, ativa e pendente.
+  - Adicionei os campos `title` e `focusMath` (notação em LaTeX) em todos os passos cadastrados de todas as integrais no `mathSolver.js`. Utilizando a sintaxe de cores KaTeX (`\color{#8b5cf6}{...}`), a parte da integral que está sendo resolvida no momento da pergunta fica destacada em roxo com efeito pulsante, conectando de forma clara o diálogo às passagens matemáticas.
+
+---
+
+## 14. Renderização Incorreta de Funções Matemáticas Precedidas por Barra Invertida (operatornamecos)
+- **Arquivo afetado:** [TutorChat.jsx](file:///d:/MEGA/Apps%20-%20LC/integra-adriel/integra/mathflow-app/src/TutorChat.jsx)
+- **Descrição do Problema:** A substituição de abreviações trigonométricas no componente `<MathInline>` não diferenciava se a expressão matemática original já estava formatada com barra invertida no padrão LaTeX (como `\cos`). Por conta disso, expressões válidas como `\cos` sofriam substituição apenas na string "cos", transformando-se incorretamente em `\\operatorname{cos}`. Em KaTeX, a barra invertida dupla `\\` representa uma quebra de linha, fazendo com que o restante do nome fosse impresso literalmente como o texto "operatornamecos" na tela.
+- **Resolução:** Utilizei a técnica de lookbehind negativo em JavaScript (`(?<!\\)`) nas expressões regulares de substituição de palavras-chave como `sen`, `tg`, `arctg`, `cos` e `ln`. Com isso, as expressões que já estão precedidas por barra invertida (como `\cos` ou `\ln`) são preservadas no padrão nativo do LaTeX, enquanto palavras em texto puro (como `cos` ou `sen`) são devidamente substituídas pelos operadores de upright (`\cos` e `\operatorname{sen}`).
+

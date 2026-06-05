@@ -46,38 +46,38 @@ const preDefinedIntegrals = {
     ],
     tutorSteps: [
       {
-        question: 'Olá! Vamos resolver passo a passo a integral indefinida de x² + 3x. Para começar, temos uma soma de dois termos. Qual regra você acha que devemos aplicar primeiro para simplificar o problema?',
+        question: 'Olá! Vamos resolver passo a passo a integral indefinida de $x^2 + 3x$. Para começar, temos uma soma de dois termos. Qual regra você acha que devemos aplicar primeiro para simplificar o problema?',
         options: [
           { text: 'Regra da Cadeia (Substituição U)', isCorrect: false, feedback: 'Não, a substituição U é usada quando temos uma função composta multiplicada por sua derivada. Aqui é uma soma direta de polinômios.' },
-          { text: 'Regra da Soma (Integrar termo a termo)', isCorrect: true, feedback: 'Excelente! A regra da soma nos permite dividir a integral em várias partes mais fáceis: \\int(f(x) + g(x))dx = \\int f(x)dx + \\int g(x)dx.' },
+          { text: 'Regra da Soma (Integrar termo a termo)', isCorrect: true, feedback: 'Excelente! A regra da soma nos permite dividir a integral em várias partes mais fáceis: $\\int (f(x) + g(x)) \\, dx = \\int f(x) \\, dx + \\int g(x) \\, dx$.' },
           { text: 'Integração por Partes', isCorrect: false, feedback: 'Não é necessário usar partes aqui, pois não temos um produto de funções de naturezas diferentes.' }
         ],
         tip: 'Tente olhar para o sinal de "+" no meio da expressão.'
       },
       {
-        question: 'Perfeito! Separamos em \\int x² dx + \\int 3x dx. Agora, vamos focar no primeiro termo: \\int x² dx. Qual é a integral de x² usando a Regra da Potência?',
+        question: 'Perfeito! Separamos em $\\int x^2 \\, dx + \\int 3x \\, dx$. Agora, vamos focar no primeiro termo: $\\int x^2 \\, dx$. Qual é a integral de $x^2$ usando a Regra da Potência?',
         options: [
-          { text: '2x', isCorrect: false, feedback: 'Cuidado! 2x é a derivada de x², não a integral. Na integral, nós aumentamos o expoente em 1.' },
-          { text: 'x³ / 3', isCorrect: true, feedback: 'Correto! Pela regra da potência, adicionamos 1 ao expoente (2+1 = 3) e dividimos pelo novo expoente: x³ / 3.' },
-          { text: 'x³', isCorrect: false, feedback: 'Quase! Você aumentou o expoente para 3, mas esqueceu de dividir pelo novo expoente.' }
+          { text: '$2x$', isCorrect: false, feedback: 'Cuidado! $2x$ é a derivada de $x^2$, não a integral. Na integral, nós aumentamos o expoente em 1.' },
+          { text: '$\\frac{x^3}{3}$', isCorrect: true, feedback: 'Correto! Pela regra da potência, adicionamos 1 ao expoente (2+1 = 3) e dividimos pelo novo expoente: $\\frac{x^3}{3}$.' },
+          { text: '$x^3$', isCorrect: false, feedback: 'Quase! Você aumentou o expoente para 3, mas esqueceu de dividir pelo novo expoente.' }
         ],
-        tip: 'Lembre-se da fórmula: \\int x^n dx = x^(n+1) / (n+1).'
+        tip: 'Lembre-se da fórmula: $\\int x^n \\, dx = \\frac{x^{n+1}}{n+1}$.'
       },
       {
-        question: 'Excelente progresso! O primeiro termo é x³/3. Agora para o segundo termo: \\int 3x dx. Primeiro, o que podemos fazer com o coeficiente constante 3?',
+        question: 'Excelente progresso! O primeiro termo é $\\frac{x^3}{3}$. Agora para o segundo termo: $\\int 3x \\, dx$. Primeiro, o que podemos fazer com o coeficiente constante 3?',
         options: [
           { text: 'Ignorá-lo ou descartá-lo', isCorrect: false, feedback: 'Não podemos simplesmente remover a constante, ela faz parte da função multiplicativa.' },
-          { text: 'Tirá-lo para fora da integral', isCorrect: true, feedback: 'Certíssimo! Qualquer constante multiplicativa pode ser colocada para fora da integral: \\int c \\cdot f(x) dx = c \\int f(x) dx.' },
+          { text: 'Tirá-lo para fora da integral', isCorrect: true, feedback: 'Certíssimo! Qualquer constante multiplicativa pode ser colocada para fora da integral: $\\int c \\cdot f(x) \\, dx = c \\int f(x) \\, dx$.' },
           { text: 'Elevá-lo ao quadrado', isCorrect: false, feedback: 'Não, não há nenhuma regra que nos diga para elevar coeficientes ao quadrado.' }
         ],
         tip: 'Tente lembrar da propriedade de linearidade da integral.'
       },
       {
-        question: 'Sensacional! Agora calculamos 3 \\int x dx. Sabendo que a integral de x é x²/2, qual é o resultado final somando tudo e adicionando a constante universal?',
+        question: 'Sensacional! Agora calculamos $3 \\int x \\, dx$. Sabendo que a integral de $x$ é $\\frac{x^2}{2}$, qual é o resultado final somando tudo e adicionando a constante universal?',
         options: [
-          { text: 'x³/3 + 3x²/2', isCorrect: false, feedback: 'Falta apenas um pequeno detalhe fundamental de toda integral indefinida!' },
-          { text: 'x³/3 + 3x²/2 + C', isCorrect: true, feedback: 'Perfeito! Parabéns! Conseguimos resolver a integral passo a passo com sucesso! A constante C representa qualquer constante real deslocada verticalmente.' },
-          { text: 'x²/2 + 3x + C', isCorrect: false, feedback: 'Não, você misturou os termos calculados anteriormente.' }
+          { text: '$\\frac{x^3}{3} + \\frac{3x^2}{2}$', isCorrect: false, feedback: 'Falta apenas um pequeno detalhe fundamental de toda integral indefinida!' },
+          { text: '$\\frac{x^3}{3} + \\frac{3x^2}{2} + C$', isCorrect: true, feedback: 'Perfeito! Parabéns! Conseguimos resolver a integral passo a passo com sucesso! A constante C representa qualquer constante real deslocada verticalmente.' },
+          { text: '$\\frac{x^2}{2} + 3x + C$', isCorrect: false, feedback: 'Não, você misturou os termos calculados anteriormente.' }
         ],
         tip: 'Toda integral indefinida precisa terminar com a famosa constante...'
       }
@@ -122,40 +122,48 @@ const preDefinedIntegrals = {
     ],
     tutorSteps: [
       {
-        question: 'Vamos lá! Vamos resolver a integral de sen(x) cos(x) dx. Ela parece intimidadora, mas note que uma parte é a derivada da outra. Que método clássico de integração se encaixa aqui?',
+        title: 'Escolha do Método',
+        focusMath: '\\int \\color{#8b5cf6}{\\sin(x) \\cos(x)} \\, dx',
+        question: 'Vamos lá! Vamos resolver a integral de $\\int \\sin(x) \\cos(x) \\, dx$. Ela parece intimidadora, mas note que uma parte é a derivada da outra. Que método clássico de integração se encaixa aqui?',
         options: [
           { text: 'Integração por Partes', isCorrect: false, feedback: 'Poderíamos usar partes, mas existe um método de substituição simples muito mais rápido para este formato!' },
-          { text: 'Método da Substituição de Variável (Substituição U)', isCorrect: true, feedback: 'Exatamente! Como a derivada do seno é o cosseno, podemos usar u = sen(x) e simplificar drasticamente a integral.' },
+          { text: 'Método da Substituição de Variável (Substituição U)', isCorrect: true, feedback: 'Exatamente! Como a derivada do seno é o cosseno, podemos usar $u = \\sin(x)$ e simplificar drasticamente a integral.' },
           { text: 'Frações Parciais', isCorrect: false, feedback: 'Não, frações parciais são reservadas para integrar funções racionais (divisões de polinômios).' }
         ],
         tip: 'Pense em qual método troca uma parte da função por uma nova letra "u".'
       },
       {
-        question: 'Excelente! Escolhemos u = sen(x). Qual é o diferencial du correspondente a essa escolha?',
+        title: 'Diferencial du',
+        focusMath: 'u = \\sin(x) \\implies du = \\color{#8b5cf6}{\\cos(x) \\, dx}',
+        question: 'Excelente! Escolhemos $u = \\sin(x)$. Qual é o diferencial $du$ correspondente a essa escolha?',
         options: [
-          { text: 'du = -cos(x) dx', isCorrect: false, feedback: 'Quase! A derivada de sen(x) é cos(x) positiva. A derivada de cos(x) que é -sen(x).' },
-          { text: 'du = cos(x) dx', isCorrect: true, feedback: 'Corretíssimo! d/dx(sen(x)) = cos(x), portanto du = cos(x) dx.' },
-          { text: 'du = sen(x) dx', isCorrect: false, feedback: 'Não, a derivada do seno não é o próprio seno.' }
+          { text: '$du = -\\cos(x) \\, dx$', isCorrect: false, feedback: 'Quase! A derivada de $\\sin(x)$ é $\\cos(x)$ positiva. A derivada de $\\cos(x)$ que é $-\\sin(x)$.' },
+          { text: '$du = \\cos(x) \\, dx$', isCorrect: true, feedback: 'Corretíssimo! $\\frac{d}{dx}(\\sin(x)) = \\cos(x)$, portanto $du = \\cos(x) \\, dx$.' },
+          { text: '$du = \\sin(x) \\, dx$', isCorrect: false, feedback: 'Não, a derivada do seno não é o próprio seno.' }
         ],
-        tip: 'Qual é a derivada básica de sen(x) com relação a x?'
+        tip: 'Qual é a derivada básica de $\\sin(x)$ com relação a x?'
       },
       {
-        question: 'Ótimo! Agora substituindo tudo, nossa integral \\int sen(x) cos(x) dx vira simplesmente \\int u du. Qual é a integral de u em relação a u?',
+        title: 'Integração de u',
+        focusMath: '\\int \\color{#8b5cf6}{u} \\, du = \\frac{u^2}{2} + C',
+        question: 'Ótimo! Agora substituindo tudo, nossa integral $\\int \\sin(x) \\cos(x) \\, dx$ vira simplesmente $\\int u \\, du$. Qual é a integral de $u$ em relação a $u$?',
         options: [
-          { text: 'u² / 2', isCorrect: true, feedback: 'Perfeito! Pela regra da potência, a integral de u^1 é u²/2.' },
-          { text: 'u', isCorrect: false, feedback: 'Não, a integral de 1 seria u. Para u^1, o grau do termo aumenta para 2.' },
-          { text: '1', isCorrect: false, feedback: 'Não, 1 seria a derivada de u.' }
+          { text: '$\\frac{u^2}{2}$', isCorrect: true, feedback: 'Perfeito! Pela regra da potência, a integral de $u^1$ é $\\frac{u^2}{2}$.' },
+          { text: '$u$', isCorrect: false, feedback: 'Não, a integral de 1 seria $u$. Para $u^1$, o grau do termo aumenta para 2.' },
+          { text: '$1$', isCorrect: false, feedback: 'Não, 1 seria a derivada de $u$.' }
         ],
-        tip: 'Aplique a regra da potência para u^1.'
+        tip: 'Aplique a regra da potência para $u^1$.'
       },
       {
-        question: 'Maravilha! Agora, para finalizar, basta substituir de volta u = sen(x) na nossa resposta u²/2. Qual é a expressão final?',
+        title: 'Substituição de Volta',
+        focusMath: '\\frac{\\color{#8b5cf6}{u}^2}{2} + C \\implies \\frac{\\color{#8b5cf6}{\\sin^2(x)}}{2} + C',
+        question: 'Maravilha! Agora, para finalizar, basta substituir de volta $u = \\sin(x)$ na nossa resposta $\\frac{u^2}{2}$. Qual é a expressão final?',
         options: [
-          { text: 'sen²(x) / 2', isCorrect: false, feedback: 'Está correto, mas não esqueça da constante de integração universal no final!' },
-          { text: 'sen²(x) / 2 + C', isCorrect: true, feedback: 'Espetacular! Você resolveu a integral por substituição u com maestria! O resultado final é sen²(x)/2 + C.' },
-          { text: 'cos²(x) / 2 + C', isCorrect: false, feedback: 'Não, nós substituímos u por sen(x), não por cos(x).' }
+          { text: '$\\frac{\\sin^2(x)}{2}$', isCorrect: false, feedback: 'Está correto, mas não esqueça da constante de integração universal no final!' },
+          { text: '$\\frac{\\sin^2(x)}{2} + C$', isCorrect: true, feedback: 'Espetacular! Você resolveu a integral por substituição u com maestria! O resultado final é $\\frac{\\sin^2(x)}{2} + C$.' },
+          { text: '$\\frac{\\cos^2(x)}{2} + C$', isCorrect: false, feedback: 'Não, nós substituímos u por $\\sin(x)$, não por $\\cos(x)$.' }
         ],
-        tip: 'Substitua u por sen(x) e adicione o "+ C".'
+        tip: 'Substitua $u$ por $\\sin(x)$ e adicione o "+ C".'
       }
     ]
   },
@@ -188,20 +196,24 @@ const preDefinedIntegrals = {
     ],
     tutorSteps: [
       {
-        question: 'Essa integral é um clássico! \\int 1/(x²+1) dx. Algumas integrais são chamadas de imediatas porque são o resultado direto de derivadas conhecidas. Você lembra qual função quando derivada resulta em 1/(x²+1)?',
+        title: 'Fórmula Imediata',
+        focusMath: '\\int \\color{#8b5cf6}{\\frac{1}{x^2 + 1}} \\, dx = \\arctan(x) + C',
+        question: 'Essa integral é um clássico! $\\int \\frac{1}{x^2+1} \\, dx$. Algumas integrais são chamadas de imediatas porque são o resultado direto de derivadas conhecidas. Você lembra qual função quando derivada resulta em $\\frac{1}{x^2+1}$?',
         options: [
-          { text: 'ln(x² + 1)', isCorrect: false, feedback: 'Não, a derivada de ln(x²+1) seria 2x/(x²+1), devido à regra da cadeia.' },
-          { text: 'arctan(x) (ou arco-tangente)', isCorrect: true, feedback: 'Perfeito! A derivada de arctan(x) é exatamente 1/(x²+1). Portanto, a integral é imediata.' },
-          { text: 'tan(x)', isCorrect: false, feedback: 'Não, a derivada de tan(x) é sec²(x).' }
+          { text: '$\\ln(x^2 + 1)$', isCorrect: false, feedback: 'Não, a derivada de $\\ln(x^2+1)$ seria $\\frac{2x}{x^2+1}$, devido à regra da cadeia.' },
+          { text: '$\\arctan(x)$ (ou arco-tangente)', isCorrect: true, feedback: 'Perfeito! A derivada de $\\arctan(x)$ é exatamente $\\frac{1}{x^2+1}$. Portanto, a integral é imediata.' },
+          { text: '$\\tan(x)$', isCorrect: false, feedback: 'Não, a derivada de $\\tan(x)$ é $\\sec^2(x)$.' }
         ],
         tip: 'Pense em funções trigonométricas inversas.'
       },
       {
-        question: 'Exatamente! A integral de 1/(x²+1) dx é imediata e resulta em arctan(x) + C. Qual é o valor numérico dessa integral se integrarmos de 0 a 1 (ou seja, F(1) - F(0))?',
+        title: 'Cálculo de Limites',
+        focusMath: '\\int_{0}^{1} \\frac{1}{x^2+1} \\, dx = \\color{#8b5cf6}{\\arctan(1) - \\arctan(0)} = \\frac{\\pi}{4}',
+        question: 'Exatamente! A integral de $\\int \\frac{1}{x^2+1} \\, dx$ é imediata e resulta em $\\arctan(x) + C$. Qual é o valor numérico dessa integral se integrarmos de 0 a 1 (ou seja, $F(1) - F(0)$)?',
         options: [
-          { text: 'π / 4', isCorrect: true, feedback: 'Brilhante! arctan(1) = π/4 (pois tan(π/4) = 1) e arctan(0) = 0. Então, a integral definida vale π/4.' },
-          { text: 'π', isCorrect: false, feedback: 'Não, tan(π) = 0. A tangente que vale 1 é a de 45 graus (π/4 radianos).' },
-          { text: '1', isCorrect: false, feedback: 'Não, arctan(1) é medido em radianos.' }
+          { text: '$\\frac{\\pi}{4}$', isCorrect: true, feedback: 'Brilhante! $\\arctan(1) = \\frac{\\pi}{4}$ (pois $\\tan(\\frac{\\pi}{4}) = 1$) e $\\arctan(0) = 0$. Então, a integral definida vale $\\frac{\\pi}{4}$.' },
+          { text: '$\\pi$', isCorrect: false, feedback: 'Não, $\\tan(\\pi) = 0$. A tangente que vale 1 é a de 45 graus ($\\frac{\\pi}{4}$ radianos).' },
+          { text: '$1$', isCorrect: false, feedback: 'Não, $\\arctan(1)$ é medido em radianos.' }
         ],
         tip: 'Lembre-se em qual ângulo em radianos a tangente é igual a 1.'
       }
@@ -241,27 +253,33 @@ const preDefinedIntegrals = {
     ],
     tutorSteps: [
       {
-        question: 'Olá! Vamos resolver a integral de \\sqrt{x} dx. Para começar, as regras de cálculo funcionam muito melhor com potências numéricas. Como podemos reescrever \\sqrt{x} como uma potência?',
+        title: 'Forma Exponencial',
+        focusMath: '\\int \\color{#8b5cf6}{\\sqrt{x}} \\, dx \\implies \\int \\color{#8b5cf6}{x^{1/2}} \\, dx',
+        question: 'Olá! Vamos resolver a integral de $\\int \\sqrt{x} \\, dx$. Para começar, as regras de cálculo funcionam muito melhor com potências numéricas. Como podemos reescrever $\\sqrt{x}$ como uma potência?',
         options: [
-          { text: 'x^-1', isCorrect: false, feedback: 'Não, x^-1 é igual a 1/x.' },
-          { text: 'x^(1/2)', isCorrect: true, feedback: 'Perfeito! Qualquer raiz n-ésima pode ser escrita como um expoente fracionário: \\sqrt[n]{x} = x^(1/n). Logo, raiz quadrada é x^(1/2).' },
-          { text: 'x²', isCorrect: false, feedback: 'Não, x² é o quadrado de x, o oposto de extrair a raiz quadrada.' }
+          { text: '$x^{-1}$', isCorrect: false, feedback: 'Não, $x^{-1}$ é igual a $\\frac{1}{x}$.' },
+          { text: '$x^{1/2}$', isCorrect: true, feedback: 'Perfeito! Qualquer raiz n-ésima pode ser escrita como um expoente fracionário: $\\sqrt[n]{x} = x^{1/n}$. Logo, raiz quadrada é $x^{1/2}$.' },
+          { text: '$x^2$', isCorrect: false, feedback: 'Não, $x^2$ é o quadrado de x, o oposto de extrair a raiz quadrada.' }
         ],
         tip: 'Pense em potências fracionárias, onde o índice da raiz (2) fica no denominador.'
       },
       {
-        question: 'Muito bem! Temos a integral de x^(1/2) dx. Agora aplicamos a Regra da Potência: adicionamos 1 ao expoente e dividimos por essa soma. Quanto é 1/2 + 1?',
+        title: 'Regra da Potência',
+        focusMath: '\\frac{x^{\\color{#8b5cf6}{1/2 + 1}}}{\\color{#8b5cf6}{1/2 + 1}} + C \\implies \\frac{x^{3/2}}{3/2} + C',
+        question: 'Muito bem! Temos a integral de $\\int x^{1/2} \\, dx$. Agora aplicamos a Regra da Potência: adicionamos 1 ao expoente e dividimos por essa soma. Quanto é $\\frac{1}{2} + 1$?',
         options: [
-          { text: '3/2', isCorrect: true, feedback: 'Correto! 1/2 + 2/2 = 3/2.' },
-          { text: '2/3', isCorrect: false, feedback: 'Não, você inverteu a fração.' },
-          { text: '1.2', isCorrect: false, feedback: 'Embora seja 1.5, em frações de cálculo é melhor trabalhar com 3/2 para as simplificações.' }
+          { text: '$\\frac{3}{2}$', isCorrect: true, feedback: 'Correto! $\\frac{1}{2} + \\frac{2}{2} = \\frac{3}{2}$.' },
+          { text: '$\\frac{2}{3}$', isCorrect: false, feedback: 'Não, você inverteu a fração.' },
+          { text: '$1.5$', isCorrect: false, feedback: 'Embora seja $1.5$, em frações de cálculo é melhor trabalhar com $\\frac{3}{2}$ para as simplificações.' }
         ],
         tip: 'Some metade com uma unidade inteira (dois meios).'
       },
       {
-        question: 'Isso aí! Nossa expressão fica x^(3/2) dividido por 3/2. Como podemos simplificar uma divisão por fração?',
+        title: 'Simplificação Prática',
+        focusMath: '\\frac{x^{3/2}}{\\color{#8b5cf6}{3/2}} + C \implies \\color{#8b5cf6}{\\frac{2}{3}} x^{3/2} + C',
+        question: 'Isso aí! Nossa expressão fica $x^{3/2}$ dividido por $\\frac{3}{2}$. Como podemos simplificar uma divisão por fração?',
         options: [
-          { text: 'Inverter a fração e multiplicar: 2/3 * x^(3/2) + C', isCorrect: true, feedback: 'Excelente! Divisão por 3/2 é igual a multiplicar por 2/3. E adicionando a constante C, temos a solução perfeita!' },
+          { text: 'Inverter a fração e multiplicar: $\\frac{2}{3} x^{3/2} + C$', isCorrect: true, feedback: 'Excelente! Divisão por $\\frac{3}{2}$ é igual a multiplicar por $\\frac{2}{3}$. E adicionando a constante C, temos a solução perfeita!' },
           { text: 'Subtrair os termos', isCorrect: false, feedback: 'Não há regras de subtração em divisões de fração.' }
         ],
         tip: 'Inverta a fração do denominador e traga-a multiplicando para a frente.'
@@ -307,28 +325,34 @@ const preDefinedIntegrals = {
     ],
     tutorSteps: [
       {
-        question: 'Integral exponencial! \\int e^(2x) dx. Se fosse apenas \\int e^x dx, a resposta seria e^x + C. Mas aqui temos "2x" no expoente. Qual técnica nos ajuda a contornar isso?',
+        title: 'Substituição U',
+        focusMath: '\\int e^{\\color{#8b5cf6}{2x}} \\, dx \\implies u = \\color{#8b5cf6}{2x}',
+        question: 'Integral exponencial! $\\int e^{2x} \\, dx$. Se fosse apenas $\\int e^x \\, dx$, a resposta seria $e^x + C$. Mas aqui temos $2x$ no expoente. Qual técnica nos ajuda a contornar isso?',
         options: [
-          { text: 'Substituição simples (Substituição U)', isCorrect: true, feedback: 'Perfeito! Definindo u = 2x, conseguimos simplificar a integral exponencial facilmente.' },
+          { text: 'Substituição simples (Substituição U)', isCorrect: true, feedback: 'Perfeito! Definindo $u = 2x$, conseguimos simplificar a integral exponencial facilmente.' },
           { text: 'Trigonometria inversa', isCorrect: false, feedback: 'Não há termos trigonométricos ou inversos nesta expressão.' }
         ],
         tip: 'Precisamos de algo para trocar o expoente complexo por uma única variável "u".'
       },
       {
-        question: 'Ótimo, u = 2x. Então du = 2 dx. Isso significa que dx = du / 2. Substituindo na integral, ficamos com \\int (e^u) * (du/2), ou seja, 1/2 \\int e^u du. Qual a integral de e^u?',
+        title: 'Integração de e^u',
+        focusMath: 'dx = \\frac{du}{2} \\implies \\frac{1}{2} \\int \\color{#8b5cf6}{e^u} \\, du = \\frac{e^u}{2} + C',
+        question: 'Ótimo, $u = 2x$. Then $du = 2 \\, dx$. Isso significa que $dx = \\frac{du}{2}$. Substituindo na integral, ficamos com $\\int e^u \\cdot \\frac{du}{2}$, ou seja, $\\frac{1}{2} \\int e^u \\, du$. Qual a integral de $e^u$?',
         options: [
-          { text: 'e^u', isCorrect: true, feedback: 'Correto! A função exponencial natural e^x é a única cuja derivada e integral são ela mesma.' },
-          { text: 'e^(u+1) / (u+1)', isCorrect: false, feedback: 'Cuidado! A regra da potência só serve para potências de base x (como x^n), não para quando x está no expoente (e^x).' }
+          { text: '$e^u$', isCorrect: true, feedback: 'Correto! A função exponencial natural $e^x$ é a única cuja derivada e integral são ela mesma.' },
+          { text: '$\\frac{e^{u+1}}{u+1}$', isCorrect: false, feedback: 'Cuidado! A regra da potência só serve para potências de base x (como $x^n$), não para quando x está no expoente ($e^x$).' }
         ],
         tip: 'Pense na função mais fiel do cálculo, que não muda ao ser derivada ou integrada.'
       },
       {
-        question: 'Excelente! Temos 1/2 * e^u. Agora, desfazendo a substituição u = 2x e somando a constante, qual é a nossa solução final?',
+        title: 'Resultado Final',
+        focusMath: '\\frac{\\color{#8b5cf6}{e^u}}{2} + C \\implies \\frac{\\color{#8b5cf6}{e^{2x}}}{2} + C',
+        question: 'Excelente! Temos $\\frac{1}{2} e^u$. Agora, desfazendo a substituição $u = 2x$ e somando a constante, qual é a nossa solução final?',
         options: [
-          { text: 'e^(2x)/2 + C', isCorrect: true, feedback: 'Fantástico! Você completou a integração com sucesso. O resultado é e^(2x)/2 + C.' },
-          { text: '2e^(2x) + C', isCorrect: false, feedback: 'Cuidado! A constante 1/2 divide a exponencial, ela não multiplica por 2.' }
+          { text: '$\\frac{e^{2x}}{2} + C$', isCorrect: true, feedback: 'Fantástico! Você completou a integração com sucesso. O resultado é $\\frac{e^{2x}}{2} + C$.' },
+          { text: '$2 e^{2x} + C$', isCorrect: false, feedback: 'Cuidado! A constante $\\frac{1}{2}$ divide a exponencial, ela não multiplica por 2.' }
         ],
-        tip: 'Substitua u por 2x na expressão (e^u)/2.'
+        tip: 'Substitua $u$ por $2x$ na expressão $\\frac{e^u}{2}$.'
       }
     ]
   },
@@ -371,28 +395,34 @@ const preDefinedIntegrals = {
     ],
     tutorSteps: [
       {
-        question: 'Integral de ln(x) dx! Esta é muito interessante. O logaritmo natural não tem uma integral imediata, mas podemos resolver encarando como um produto: ln(x) * 1. Qual método clássico usa produto de duas partes?',
+        title: 'Integração por Partes',
+        focusMath: '\\int \\color{#8b5cf6}{u} \\, \\color{#8b5cf6}{dv} = \\color{#8b5cf6}{uv} - \int \\color{#8b5cf6}{v} \\, \\color{#8b5cf6}{du}',
+        question: 'Integral de $\\int \\ln(x) \\, dx$! Esta é muito interessante. O logaritmo natural não tem uma integral imediata, mas podemos resolver encarando como um produto: $\\ln(x) \\cdot 1$. Qual método clássico usa produto de duas partes?',
         options: [
-          { text: 'Substituição simples', isCorrect: false, feedback: 'Substituição u não ajuda aqui porque não temos a derivada 1/x presente no termo multiplicando.' },
-          { text: 'Integração por Partes', isCorrect: true, feedback: 'Perfeito! Usamos partes baseando-se na fórmula \\int u dv = uv - \\int v du, escolhendo u = ln(x) e dv = dx.' }
+          { text: 'Substituição simples', isCorrect: false, feedback: 'Substituição u não ajuda aqui porque não temos a derivada $\\frac{1}{x}$ presente no termo multiplicando.' },
+          { text: 'Integração por Partes', isCorrect: true, feedback: 'Perfeito! Usamos partes baseando-se na fórmula $\\int u \\, dv = uv - \\int v \\, du$, escolhendo $u = \\ln(x)$ e $dv = dx$.' }
         ],
         tip: 'Pense no método cuja fórmula é "um dia vi um velho vestir uniforme".'
       },
       {
-        question: 'Muito bem! Escolhemos u = ln(x) e dv = dx. Derivando u, temos du = (1/x) dx. Integrando dv = dx, temos v = x. Jogando tudo na fórmula: uv - \\int v du, o que resta na parte da integral \\int v du?',
+        title: 'Simplificação do Termo v du',
+        focusMath: 'x \\ln(x) - \\int \\color{#8b5cf6}{x \\cdot \\frac{1}{x}} \\, dx \\implies x \\ln(x) - \\int \\color{#8b5cf6}{1} \\, dx',
+        question: 'Muito bem! Escolhemos $u = \\ln(x)$ and $dv = dx$. Derivando $u$, temos $du = \\frac{1}{x} \\, dx$. Integrando $dv = dx$, temos $v = x$. Jogando tudo na fórmula: $uv - \\int v \\, du$, o que resta na parte da integral $\\int v \\, du$?',
         options: [
-          { text: '\\int x * (1/x) dx, ou seja, \\int 1 dx', isCorrect: true, feedback: 'Excelente! Os termos x e 1/x se simplificam para 1, restando apenas a integral simples de 1 dx.' },
-          { text: '\\int x² dx', isCorrect: false, feedback: 'Não, o x multiplica por 1/x, o que resulta em 1, não em x².' }
+          { text: '$\\int x \\cdot \\frac{1}{x} \\, dx$, ou seja, $\\int 1 \\, dx$', isCorrect: true, feedback: 'Excelente! Os termos $x$ e $\\frac{1}{x}$ se simplificam para $1$, restando apenas a integral simples de $\\int 1 \\, dx$.' },
+          { text: '$\\int x^2 \\, dx$', isCorrect: false, feedback: 'Não, o $x$ multiplica por $\\frac{1}{x}$, o que resulta em $1$, não em $x^2$.' }
         ],
-        tip: 'Multiplique v (que é x) por du (que é 1/x dx) e veja o que cancela.'
+        tip: 'Multiplique v (que é $x$) por du (que é $\\frac{1}{x} \\, dx$) e veja o que cancela.'
       },
       {
-        question: 'Isso mesmo! A integral restante é de 1 dx, que simplesmente vale x. Juntando as duas partes: uv - a integral resolvida, qual é a resposta final?',
+        title: 'Resultado Final',
+        focusMath: 'x \\ln(x) - \\color{#8b5cf6}{x} + C',
+        question: 'Isso mesmo! A integral restante é de $\\int 1 \\, dx$, que simplesmente vale $x$. Juntando as duas partes: $uv - {\\text{a integral resolvida}}$, qual é a resposta final?',
         options: [
-          { text: 'x ln(x) - x + C', isCorrect: true, feedback: 'Espetacular! Você dominou a integração por partes do logaritmo natural! A resposta exata é x ln(x) - x + C.' },
-          { text: 'ln(x) - x + C', isCorrect: false, feedback: 'Falta o termo multiplicador "x" do início (u * v), que é ln(x) * x.' }
+          { text: '$x \\ln(x) - x + C$', isCorrect: true, feedback: 'Espetacular! Você dominou a integração por partes do logaritmo natural! A resposta exata é $x \\ln(x) - x + C$.' },
+          { text: '$\\ln(x) - x + C$', isCorrect: false, feedback: 'Falta o termo multiplicador $x$ do início ($u \\cdot v$), que é $\\ln(x) \\cdot x$.' }
         ],
-        tip: 'Escreva u * v menos a integral de 1 (que é x), e adicione a constante.'
+        tip: 'Escreva $u \\cdot v$ menos a integral de 1 (que é $x$), e adicione a constante.'
       }
     ]
   }
@@ -413,6 +443,16 @@ function normalizeString(str) {
 function cleanNaturalLanguageQuery(queryText) {
   let expr = queryText.toLowerCase().trim();
   
+  // 0. Traduzir abreviações e nomes em português para termos padrão em inglês aceitos pelo math.js
+  expr = expr
+    .replace(/\bsen(?:o)?\b/gi, 'sin')
+    .replace(/\bcos[s]?[e]?[n]?[o]?\b/gi, 'cos')
+    .replace(/\b(tangente|tg)\b/gi, 'tan')
+    .replace(/\b(arctg|arctan)\b/gi, 'arctan')
+    .replace(/\braiz\s+quadrada\b/gi, 'sqrt')
+    .replace(/\braiz\b/gi, 'sqrt')
+    .replace(/\bln\b/gi, 'ln');
+
   // 1. Traduzir termos matemáticos e envelopar funções primeiro para proteger o argumento
   expr = expr
     .replace(/²/g, '^2')
@@ -458,30 +498,42 @@ function cleanNaturalLanguageQuery(queryText) {
   return expr;
 }
 
+// Função para obter a forma canônica de uma expressão matemática para comparação exata e segura
+function canonicalize(expr) {
+  if (!expr) return '';
+  let cleaned = cleanNaturalLanguageQuery(expr);
+  return cleaned
+    .toLowerCase()
+    .replace(/\s+/g, '') // remove todos os espaços
+    .replace(/²/g, '^2')
+    .replace(/³/g, '^3')
+    .replace(/\*/g, '')  // remove multiplicação implícita ou explícita
+    .replace(/·/g, '')
+    .replace(/\\,/g, '')
+    .replace(/\\cdot/g, '')
+    .replace(/\\/g, '') // remove contra-barras do LaTeX
+    .replace(/sen/g, 'sin')
+    .replace(/tg/g, 'tan')
+    .replace(/arctg/g, 'arctan')
+    .replace(/arcsen/g, 'arcsin')
+    .replace(/[\(\)]/g, '') // remove parênteses para comparar "sin(x)" e "sin x" igualmente
+    .trim();
+}
+
 /**
  * Função principal do solucionador.
  * Recebe a busca do usuário e retorna a solução matemática analítica,
  * explicações passo a passo e funções para gráfico e integração.
  */
 export function solveIntegral(queryText) {
-  const normalized = normalizeString(queryText);
-  
-  // 1. Verificar se é uma das integrais predefinidas com busca robusta (removendo espaços e normalizando expoentes)
-  const normalizedCompare = normalized
-    .replace(/²/g, '^2')
-    .replace(/³/g, '^3')
-    .replace(/\s+/g, '');
+  // 1. Verificar se é uma das integrais predefinidas com busca baseada em correspondência canônica exata
+  const userCanonical = canonicalize(queryText);
 
   for (const key of Object.keys(preDefinedIntegrals)) {
-    const normKey = normalizeString(key).replace(/\s+/g, '');
-    const normQueryVal = normalizeString(preDefinedIntegrals[key].normalizedQuery).replace(/\s+/g, '');
+    const keyCanonical = canonicalize(key);
+    const normalizedQueryCanonical = canonicalize(preDefinedIntegrals[key].normalizedQuery);
     
-    if (
-      normalizedCompare.includes(normKey) || 
-      normKey.includes(normalizedCompare) || 
-      normalizedCompare.includes(normQueryVal) ||
-      normQueryVal.includes(normalizedCompare)
-    ) {
+    if (userCanonical === keyCanonical || userCanonical === normalizedQueryCanonical) {
       return {
         ...preDefinedIntegrals[key],
         isGeneric: false
@@ -589,7 +641,7 @@ export function solveIntegral(queryText) {
       isGeneric: true,
       tutorSteps: [
         {
-          question: `Olá! Vamos guiar você no estudo de f(x) = ${mathExpr}. Qual é a sua principal dúvida sobre o cálculo dessa integral?`,
+          question: `Olá! Vamos guiar você no estudo de $f(x) = ${mathExpr}$. Qual é a sua principal dúvida sobre o cálculo dessa integral?`,
           options: [
             { text: 'Gostaria de ver o gráfico da área integrada', isCorrect: true, feedback: 'Ótimo! Você pode arrastar os controles de limite a e b abaixo do gráfico para ver a área e o valor numérico mudarem instantaneamente!' },
             { text: 'Quero saber sobre as regras analíticas', isCorrect: true, feedback: 'Excelente! A lista passo a passo na aba "Resolver" mostra as principais abordagens teóricas para este problema.' }
