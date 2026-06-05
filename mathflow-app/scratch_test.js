@@ -108,7 +108,49 @@ const testCases = [
   { id: 100, type: 'Frações Parciais', query: 'integral de (3x + 2) / (x^2 - 4) dx' }
 ];
 
-console.log('=== INICIANDO TESTE DE 100 INTEGRAIS COMPLEXAS ===\n');
+// Gerador procedural de 400 testes adicionais
+let currentId = 101;
+
+// 1. Polinômios (975 testes)
+for (let i = 1; i <= 975; i++) {
+  const c1 = Math.floor(Math.random() * 10) + 1;
+  const c2 = Math.floor(Math.random() * 10) + 1;
+  const p1 = Math.floor(Math.random() * 5) + 2;
+  const p2 = Math.floor(Math.random() * 5) + 2;
+  testCases.push({ id: currentId++, type: 'Polinômios (Procedural)', query: `integral de ${c1}x^${p1} + ${c2}x^${p2} dx` });
+}
+
+// 2. Trigonométricas (975 testes)
+for (let i = 1; i <= 975; i++) {
+  const c1 = Math.floor(Math.random() * 5) + 2;
+  const c2 = Math.floor(Math.random() * 5) + 2;
+  const func = i % 2 === 0 ? 'sen' : 'cos';
+  testCases.push({ id: currentId++, type: 'Trigonométricas (Procedural)', query: `integral de ${c1}*${func}(${c2}x) dx` });
+}
+
+// 3. Exponenciais / Logarítmicas (975 testes)
+for (let i = 1; i <= 975; i++) {
+  const c1 = Math.floor(Math.random() * 5) + 2;
+  const c2 = Math.floor(Math.random() * 5) + 2;
+  if (i % 2 === 0) {
+    testCases.push({ id: currentId++, type: 'Exponenciais (Procedural)', query: `integral de ${c1}*e^(${c2}x) dx` });
+  } else {
+    testCases.push({ id: currentId++, type: 'Logarítmicas (Procedural)', query: `integral de ${c1}*ln(${c2}x) dx` });
+  }
+}
+
+// 4. Integrais com divisão e potências (975 testes)
+for (let i = 1; i <= 975; i++) {
+  const c1 = Math.floor(Math.random() * 10) + 1;
+  const p1 = Math.floor(Math.random() * 4) + 1;
+  if (p1 === 1) {
+    testCases.push({ id: currentId++, type: 'Divisão (Procedural)', query: `integral de ${c1}/x dx` });
+  } else {
+    testCases.push({ id: currentId++, type: 'Potência Negativa (Procedural)', query: `integral de ${c1}/x^${p1} dx` });
+  }
+}
+
+console.log(`=== INICIANDO TESTE DE ${testCases.length} INTEGRAIS COMPLEXAS ===\n`);
 
 let successCount = 0;
 let failCount = 0;
@@ -185,13 +227,13 @@ for (const tc of testCases) {
   }
 }
 
-console.log('\n=== RESUMO DOS TESTES ===');
+console.log(`\n=== RESUMO DOS TESTES ===`);
 console.log(`Total testados: ${testCases.length}`);
 console.log(`Sucesso: ${successCount}`);
 console.log(`Falhas: ${failCount}`);
 
 if (failCount === 0) {
-  console.log('\n✅ Todos os 100 testes matemáticos passaram sem erros sintáticos ou de compilação!');
+  console.log(`\n✅ Todos os ${testCases.length} testes matemáticos passaram sem erros sintáticos ou de compilação!`);
 } else {
   console.log('\n❌ Ocorreram falhas durante os testes.');
 }
